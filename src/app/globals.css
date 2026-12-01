@@ -207,6 +207,48 @@ body {
   button.chip:active {
     transform: translateY(1px);
   }
+
+  /*
+   * ByteFronts pages: flat, crisp buttons (no bevel, no pixel corners). Default is a hairline
+   * outline in the text colour; .btn-brand is solid. Colours follow currentColor, so a
+   * Tailwind text-* utility re-themes a button (e.g. dark buttons on the white CTA card).
+   */
+  .mono .btn {
+    clip-path: none;
+    border-radius: 6px;
+    padding: 0.7rem 1.15rem;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      box-shadow 0.2s var(--ease-out-expo),
+      opacity 0.2s var(--ease-out-expo),
+      transform 0.06s;
+  }
+  .mono .btn:hover {
+    filter: none;
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+  }
+  .mono .btn:active {
+    transform: scale(0.98);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+  }
+  .mono .btn-brand,
+  .mono .btn-brand:hover,
+  .mono .btn-brand:active {
+    background-color: var(--fg);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  .mono .btn-brand:hover {
+    opacity: 0.86;
+  }
+  /* Outer ring: an inset one vanishes on solid white buttons. --ring lets light surfaces flip it. */
+  .mono .btn:focus-visible {
+    outline: 2px solid var(--ring, var(--fg));
+    outline-offset: 3px;
+  }
 }
 
 /* The grass, dirt and stone strip the pages stand on. */
@@ -264,9 +306,87 @@ body {
 .anim-sweep { animation: sweep 0.8s ease-out both; }
 .anim-draw-circle { stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw 0.6s ease-out 0.1s forwards; }
 .anim-draw-check { stroke-dasharray: 36; stroke-dashoffset: 36; animation: draw 0.4s ease-out 0.6s forwards; }
+.draw-check path { stroke-dasharray: 36; stroke-dashoffset: 36; animation: draw 0.4s ease-out forwards; }
 .anim-pop { animation: pop 0.35s ease-out; }
 .anim-hero { animation: hero-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .anim-blink { animation: blink 1.6s steps(2, jump-none) infinite; }
+
+/*
+ * Blueprint frame (ByteFronts home). Content sits in a column bounded by dashed rails,
+ * on a faint dot grid. Sections meet at .bp-join lines marked with small corner squares.
+ */
+.bp-dots {
+  overflow-x: clip; /* corner squares poke 4px past the rails on narrow screens */
+  background: radial-gradient(circle, rgba(242, 245, 247, 0.09) 1px, transparent 1.6px) 0 0 / 24px 24px;
+}
+.bp-frame {
+  background: var(--bg);
+  border-inline: 1px dashed var(--line);
+}
+.bp-join {
+  position: relative;
+  border-top: 1px dashed var(--line);
+}
+.bp-join::before,
+.bp-join::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg);
+  border: 1px solid var(--muted);
+}
+.bp-join::before { left: -4px; }
+.bp-join::after { right: -4px; }
+
+/* Dashed annotation box with bracket corners, like a label on a technical drawing. */
+.bp-callout {
+  --c: var(--fg);
+  --l: 9px;
+  border: 1px dashed color-mix(in srgb, var(--fg) 30%, transparent);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l),
+    color-mix(in srgb, var(--bg) 85%, transparent);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+a.bp-callout {
+  transition: background-color 0.2s var(--ease-out-expo);
+}
+a.bp-callout:hover {
+  background-color: var(--surface);
+}
+
+/* Cloudflare-style house curve for state changes on the ByteFronts pages. */
+:root {
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Header nav links hide while scrolling down and come back on scroll up (NavHideOnScroll.tsx). */
+.header-collapse {
+  max-height: 3rem;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  transition:
+    max-height 0.3s var(--ease-out-expo),
+    opacity 0.2s var(--ease-out-expo),
+    padding 0.3s var(--ease-out-expo),
+    visibility 0.3s;
+}
+[data-nav-hidden] .header-collapse {
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  padding-bottom: 0;
+}
 
 /* Nav links: a 2px bar under the current page and on hover. */
 .nav-link {
