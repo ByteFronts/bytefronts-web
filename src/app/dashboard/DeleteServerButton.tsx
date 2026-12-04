@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteServer } from "./actions";
+import { deleteServer } from "./servers/actions";
 
 export default function DeleteServerButton({ id }: { id: string }) {
   return (

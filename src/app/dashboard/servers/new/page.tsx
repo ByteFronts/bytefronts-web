@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import type { ServerInput } from "@/lib/servers";
 import RegisterShell from "@/app/register/RegisterShell";
-import { createServer } from "../../actions";
+import { createServer } from "../actions";
 import ServerForm from "../ServerForm";
 
 export const metadata: Metadata = { title: `Add server · ${siteConfig.name}` };

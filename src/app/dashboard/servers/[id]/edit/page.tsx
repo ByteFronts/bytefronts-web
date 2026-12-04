@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import RegisterShell from "@/app/register/RegisterShell";
-import { updateServer } from "../../../actions";
+import { updateServer } from "../../actions";
 import ServerForm from "../../ServerForm";
 
 export const metadata: Metadata = { title: `Edit server · ${siteConfig.name}` };
