@@ -1,14 +1,22 @@
 import Link from "next/link";
-import { card } from "./card";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AdminView() {
   return (
-    <div className={card}>
-      <h2 className="font-display text-2xl font-bold">Server dashboard</h2>
-      <p className="mt-3 text-sm text-muted">You&apos;re an admin. Review applications and servers from the admin area.</p>
-      <Link href="/admin" className="btn mt-6 w-full">
-        Admin
-      </Link>
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold">Dashboard</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle>Admin area</CardTitle>
+          <CardDescription>Review applications, owners and servers.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link href="/admin" className={buttonVariants()}>
+            Open admin
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 }

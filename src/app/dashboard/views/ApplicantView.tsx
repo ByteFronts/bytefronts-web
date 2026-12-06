@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { card } from "./card";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 // No application yet, waiting for review, or rejected.
 export default async function ApplicantView() {
@@ -12,38 +14,40 @@ export default async function ApplicantView() {
     .limit(1)
     .maybeSingle();
 
-  if (application?.status === "pending") {
-    return (
-      <div className={card}>
-        <h2 className="font-display text-2xl font-bold">Your application is waiting for review</h2>
-        <p className="mt-3 text-sm text-muted">We&apos;ll let you know here once it&apos;s been looked at.</p>
-      </div>
-    );
-  }
-
-  if (application?.status === "rejected") {
-    return (
-      <div className={card}>
-        <h2 className="font-display text-2xl font-bold">Application not approved</h2>
-        {application.reject_reason && (
-          <p className="mt-3 text-sm text-muted">
-            <span className="font-medium text-fg">Reason:</span> {application.reject_reason}
-          </p>
-        )}
-        <Link href="/dashboard/apply" className="btn btn-brand mt-6 w-full">
-          Apply again
-        </Link>
-      </div>
-    );
-  }
+  const pending = application?.status === "pending";
+  const rejected = application?.status === "rejected";
 
   return (
-    <div className={card}>
-      <h2 className="font-display text-2xl font-bold">Run a server?</h2>
-      <p className="mt-3 text-sm text-muted">Apply to list your server and manage it from here.</p>
-      <Link href="/dashboard/apply" className="btn btn-brand mt-6 w-full">
-        Become a server owner
-      </Link>
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold">Dashboard</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            {pending ? "Your application is waiting for review" : rejected ? "Application not approved" : "Run a server?"}
+            {pending && <Badge variant="secondary">Pending</Badge>}
+            {rejected && <Badge variant="destructive">Rejected</Badge>}
+          </CardTitle>
+          <CardDescription>
+            {pending
+              ? "We'll let you know here once it's been looked at."
+              : rejected
+                ? null
+                : "Apply to list your server and manage it from here."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {rejected && application.reject_reason && (
+            <p className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">Reason:</span> {application.reject_reason}
+            </p>
+          )}
+          {!pending && (
+            <Link href="/dashboard/apply" className={buttonVariants()}>
+              {rejected ? "Apply again" : "Become a server owner"}
+            </Link>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

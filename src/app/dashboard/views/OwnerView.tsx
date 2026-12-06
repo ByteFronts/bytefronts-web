@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_SERVERS_PER_OWNER } from "@/lib/config";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import DeleteServerButton from "../DeleteServerButton";
-import { card } from "./card";
 
 export default async function OwnerView({ userId, suspended }: { userId: string; suspended: boolean }) {
   const supabase = await createClient();
@@ -12,58 +14,91 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
     .eq("owner_id", userId)
     .order("created_at", { ascending: true });
   const servers = data ?? [];
+  const hidden = servers.filter((s) => s.is_hidden).length;
   const atCap = servers.length >= MAX_SERVERS_PER_OWNER;
 
+  const stats = [
+    { label: "Servers", value: `${servers.length} / ${MAX_SERVERS_PER_OWNER}` },
+    { label: "Live", value: servers.length - hidden },
+    { label: "Hidden by admin", value: hidden },
+  ];
+
   return (
-    <div className={card}>
-      <h2 className="font-display text-2xl font-bold">Your servers</h2>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold">Your servers</h1>
+          <p className="text-sm text-muted-foreground">Add, edit and remove the servers you list.</p>
+        </div>
+        {!suspended &&
+          (atCap ? (
+            <span className={buttonVariants({ variant: "outline" }) + " pointer-events-none opacity-50"} aria-disabled>
+              Server limit reached
+            </span>
+          ) : (
+            <Link href="/dashboard/servers/new" className={buttonVariants()}>
+              Add server
+            </Link>
+          ))}
+      </div>
+
       {suspended && (
-        <p className="notch mt-4 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
+        <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
           Your owner account is suspended. Your servers are hidden and can&apos;t be changed.
         </p>
       )}
-      {servers.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">You haven&apos;t listed a server yet.</p>
-      ) : (
-        <ul className="mt-5 space-y-3">
-          {servers.map((s) => (
-            <li key={s.id} className="slot flex flex-wrap items-center gap-3 p-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{s.name}</p>
-                <p className="truncate text-xs text-muted">{s.address}</p>
-                {s.is_hidden && (
-                  <p className="mt-1 text-xs text-amber-200">Hidden by admin: {s.hidden_reason}</p>
-                )}
-              </div>
-              {!suspended && (
-                <>
-                  <Link href={`/dashboard/servers/${s.id}/edit`} className="text-sm text-brand hover:underline">
-                    Edit
-                  </Link>
-                  {s.is_hidden ? (
-                    <p className="text-xs text-muted">Hidden by admin — contact us on Discord to resolve it.</p>
-                  ) : (
-                    <DeleteServerButton id={s.id} />
-                  )}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {!suspended &&
-        (atCap ? (
-          <>
-            <button type="button" disabled className="btn btn-brand mt-6 w-full">
-              Add server
-            </button>
-            <p className="mt-2 text-center text-xs text-muted">You can list up to {MAX_SERVERS_PER_OWNER} servers.</p>
-          </>
-        ) : (
-          <Link href="/dashboard/servers/new" className="btn btn-brand mt-6 w-full">
-            Add server
-          </Link>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        {stats.map((s) => (
+          <Card key={s.label} size="sm">
+            <CardHeader>
+              <CardDescription>{s.label}</CardDescription>
+              <CardTitle className="font-display text-2xl">{s.value}</CardTitle>
+            </CardHeader>
+          </Card>
         ))}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Listed servers</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {servers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">You haven&apos;t listed a server yet.</p>
+          ) : (
+            <ul className="divide-y">
+              {servers.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                      <span className="truncate">{s.name}</span>
+                      {s.is_hidden ? <Badge variant="destructive">Hidden</Badge> : <Badge>Live</Badge>}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{s.address}</p>
+                    {s.is_hidden && (
+                      <p className="mt-1 text-xs text-destructive">
+                        Hidden by admin: {s.hidden_reason}. Contact us on Discord to resolve it.
+                      </p>
+                    )}
+                  </div>
+                  {!suspended && (
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/dashboard/servers/${s.id}/edit`}
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                      >
+                        Edit
+                      </Link>
+                      {!s.is_hidden && <DeleteServerButton id={s.id} name={s.name} />}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
