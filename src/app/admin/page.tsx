@@ -3,8 +3,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
 import { siteConfig } from "@/lib/config";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import AdminNav from "./AdminNav";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: `Admin · ${siteConfig.name}` };
 
@@ -23,29 +22,26 @@ async function Overview() {
     { label: "Unreviewed announce failures", n: failed.count },
   ];
   return (
-    <ul className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-3">
       {stats.map((s) => (
-        <li key={s.label} className="panel p-5 pb-6">
-          <p className="font-display text-4xl font-bold tabular-nums">{s.n ?? "–"}</p>
-          <p className="mt-2 text-sm text-muted">{s.label}</p>
-        </li>
+        <Card key={s.label}>
+          <CardHeader>
+            <CardTitle className="font-display text-4xl tabular-nums">{s.n ?? "–"}</CardTitle>
+            <CardDescription>{s.label}</CardDescription>
+          </CardHeader>
+        </Card>
       ))}
-    </ul>
+    </div>
   );
 }
 
 export default function AdminPage() {
   return (
-    <>
-      <SiteHeader current="/admin" />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-14 md:pt-20">
-        <h1 className="mb-8 font-display text-5xl font-bold tracking-tight">Admin</h1>
-        <AdminNav current="/admin" />
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
-          <Overview />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </>
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold">Admin</h1>
+      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+        <Overview />
+      </Suspense>
+    </div>
   );
 }

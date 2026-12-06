@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import Link from "next/link";
 import { saveProfile, signOut, type FormState } from "@/app/register/actions";
 import Avatar from "@/components/Avatar";
 import Confetti from "@/components/Confetti";
@@ -114,10 +113,13 @@ export default function ProfileEditor({
   initial,
   discordAvatar,
   deleteAction,
+  embedded = false,
 }: {
   initial: Profile;
   discordAvatar: string | null;
   deleteAction: () => Promise<void>;
+  // Inside the dashboard shell: the shell already has a sidebar and padding, so drop this page's own.
+  embedded?: boolean;
 }) {
   const [form, setForm] = useState<Profile>(initial);
   const [baseline, setBaseline] = useState<Profile>(initial);
@@ -160,8 +162,14 @@ export default function ProfileEditor({
   const dirty = JSON.stringify(form) !== JSON.stringify(baseline);
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-6 py-10 lg:grid-cols-[180px_minmax(0,1fr)_320px]">
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+    <div
+      className={
+        embedded
+          ? "grid w-full grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]"
+          : "mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-6 py-10 lg:grid-cols-[180px_minmax(0,1fr)_320px]"
+      }
+    >
+      <aside className={embedded ? "hidden" : "lg:sticky lg:top-24 lg:self-start"}>
         <p className="mb-3 text-sm text-muted">Settings</p>
         <nav className="flex gap-1 overflow-x-auto lg:flex-col">
           {nav.map((n) => (
@@ -368,9 +376,6 @@ export default function ProfileEditor({
           <h2 className={cardTitle}>Account</h2>
           <p className={cardSub}>Signed in with Discord. Matching happens in {siteConfig.name}&apos;s Discord server.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link href="/dashboard" className="btn">
-              Server dashboard
-            </Link>
             <form action={signOut}>
               <button className="btn">
                 Log out

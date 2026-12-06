@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Avatar from "@/components/Avatar";
 import { getDiscordIdentity } from "@/lib/profile";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/roles";
 
 const loginClass = "btn btn-discord whitespace-nowrap px-4 pb-2.5 pt-2";
 
@@ -15,26 +15,21 @@ function LoginLink() {
 }
 
 async function Account() {
-  if (!isSupabaseConfigured()) return <LoginLink />;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return <LoginLink />;
+  const viewer = await getViewer();
+  if (!viewer) return <LoginLink />;
 
-  const { name, avatarUrl } = getDiscordIdentity(user);
+  const { avatarUrl } = getDiscordIdentity(viewer.user);
+  // Owners and admins land in the dashboard (the profile is a page inside it); players go straight to their profile.
+  const isOwner = viewer.role !== "player";
   return (
-    <Link
-      href="/profile"
-      className="btn gap-2.5 pb-2 pl-1.5 pr-4 pt-1.5"
-    >
+    <Link href={isOwner ? "/dashboard" : "/profile"} className="btn gap-2.5 pb-2 pl-1.5 pr-4 pt-1.5">
       <Avatar source="discord" discordUrl={avatarUrl} size={28} />
-      <span className="max-w-[8rem] truncate">{name}</span>
+      {isOwner ? "Dashboard" : "Profile"}
     </Link>
   );
 }
 
-// Shows the signed-in user's profile link, or the login button for visitors.
+// Shows the signed-in user's profile or dashboard button, or the login button for visitors.
 export default function HeaderAuth() {
   return (
     <Suspense fallback={<LoginLink />}>

@@ -126,6 +126,10 @@ body {
   --input: #2c3745;
   --ring: #5bd66a;
 }
+/* Site components embedded in .dash (the profile editor) still use text-muted as a text colour. */
+.dash .site-tokens {
+  --muted: #9aa6b2;
+}
 @layer base {
   .dash *,
   .dash ::after,

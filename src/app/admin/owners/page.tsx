@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
 import { siteConfig } from "@/lib/config";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import AdminNav from "../AdminNav";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { OwnerStatusForm } from "../AdminForms";
 
 export const metadata: Metadata = { title: `Owners · Admin · ${siteConfig.name}` };
@@ -18,7 +18,7 @@ async function List() {
     .eq("role", "owner")
     .order("updated_at", { ascending: false });
 
-  if (!owners?.length) return <p className="slot px-6 py-10 text-muted">No owners yet.</p>;
+  if (!owners?.length) return <p className="rounded-lg border px-6 py-10 text-muted-foreground">No owners yet.</p>;
 
   const { data: servers } = await supabase.from("servers").select("owner_id").in("owner_id", owners.map((o) => o.user_id));
   const counts = new Map<string, number>();
@@ -27,14 +27,21 @@ async function List() {
   return (
     <ul className="space-y-3">
       {owners.map((o) => (
-        <li key={o.user_id} className="panel flex flex-wrap items-center justify-between gap-4 p-5 pb-6">
-          <div className="min-w-0">
-            <h2 className="truncate font-display text-lg font-bold">{o.discord_username ?? o.user_id.slice(0, 8)}</h2>
-            <p className="mt-1 text-sm text-muted">
-              {o.discord_id ?? "no Discord ID"} · {o.owner_status} · {counts.get(o.user_id) ?? 0} server(s)
-            </p>
-          </div>
-          <OwnerStatusForm userId={o.user_id} status={o.owner_status === "suspended" ? "suspended" : "active"} />
+        <li key={o.user_id}>
+          <Card size="sm">
+            <CardContent className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="flex items-center gap-2 font-medium">
+                  <span className="truncate">{o.discord_username ?? o.user_id.slice(0, 8)}</span>
+                  <Badge variant={o.owner_status === "suspended" ? "destructive" : "default"}>{o.owner_status}</Badge>
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {o.discord_id ?? "no Discord ID"} · {counts.get(o.user_id) ?? 0} server(s)
+                </p>
+              </div>
+              <OwnerStatusForm userId={o.user_id} status={o.owner_status === "suspended" ? "suspended" : "active"} />
+            </CardContent>
+          </Card>
         </li>
       ))}
     </ul>
@@ -43,16 +50,11 @@ async function List() {
 
 export default function OwnersPage() {
   return (
-    <>
-      <SiteHeader current="/admin" />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-14 md:pt-20">
-        <h1 className="mb-8 font-display text-5xl font-bold tracking-tight">Owners</h1>
-        <AdminNav current="/admin/owners" />
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
-          <List />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </>
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold">Owners</h1>
+      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+        <List />
+      </Suspense>
+    </div>
   );
 }
