@@ -83,10 +83,17 @@ export async function updateServer(_prev: FormState, formData: FormData): Promis
   redirect("/dashboard");
 }
 
-export async function deleteServer(formData: FormData): Promise<void> {
+export async function deleteServer(_prev: FormState, formData: FormData): Promise<FormState> {
   const id = String(formData.get("id") ?? "");
-  if (!id) return;
+  if (!id) return { error: "Missing server." };
   const supabase = await createClient();
-  await supabase.from("servers").delete().eq("id", id); // RLS: own servers, active owners only.
+  // RLS: active owners delete their own unhidden servers; admins delete any. A blocked delete returns 0 rows, not an error.
+  const { data, error } = await supabase.from("servers").delete().eq("id", id).select("id");
+  if (error || !data?.length) {
+    if (error) console.error("[servers] delete failed:", error.code, error.message);
+    return { error: "Couldn't delete this server. It may be hidden by an admin, or your account is suspended." };
+  }
   revalidateServers();
+  revalidatePath("/admin", "layout");
+  return { ok: true };
 }

@@ -19,7 +19,8 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
 
   const stats = [
     { label: "Servers", value: `${servers.length} / ${MAX_SERVERS_PER_OWNER}` },
-    { label: "Live", value: servers.length - hidden },
+    // Suspended owners' servers are hidden from the public by RLS, so none are live.
+    { label: "Live", value: suspended ? 0 : servers.length - hidden },
     { label: "Hidden by admin", value: hidden },
   ];
 
@@ -73,7 +74,13 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 text-sm font-medium">
                       <span className="truncate">{s.name}</span>
-                      {s.is_hidden ? <Badge variant="destructive">Hidden</Badge> : <Badge>Live</Badge>}
+                      {s.is_hidden ? (
+                        <Badge variant="destructive">Hidden</Badge>
+                      ) : suspended ? (
+                        <Badge variant="secondary">Offline</Badge>
+                      ) : (
+                        <Badge>Live</Badge>
+                      )}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{s.address}</p>
                     {s.is_hidden && (

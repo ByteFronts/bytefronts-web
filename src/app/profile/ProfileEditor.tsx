@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { saveProfile, signOut, type FormState } from "@/app/register/actions";
+import { saveProfile, type FormState } from "@/app/register/actions";
 import Avatar from "@/components/Avatar";
 import Confetti from "@/components/Confetti";
 import { Chips, ErrorBanner, Field, Segmented, Toggle, inputClass } from "@/components/form/controls";
@@ -190,9 +190,6 @@ export default function ProfileEditor({
             </a>
           ))}
         </nav>
-        <form action={signOut} className="mt-4 hidden lg:block">
-          <button className="px-4 py-2 text-sm text-muted transition hover:text-fg">Log out</button>
-        </form>
       </aside>
 
       <div className="min-w-0 space-y-6">
@@ -376,11 +373,6 @@ export default function ProfileEditor({
           <h2 className={cardTitle}>Account</h2>
           <p className={cardSub}>Signed in with Discord. Matching happens in {siteConfig.name}&apos;s Discord server.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <form action={signOut}>
-              <button className="btn">
-                Log out
-              </button>
-            </form>
             <form action={deleteAction}>
               <button className="text-sm text-red-400 underline transition hover:text-red-300">
                 Delete my profile

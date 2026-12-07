@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft, Inbox, LayoutDashboard, ScrollText, Server, Shield, User, Users } from "lucide-react";
+import { ArrowLeft, Inbox, LayoutDashboard, LogOut, ScrollText, Server, Shield, User, Users } from "lucide-react";
+import { signOut } from "@/app/register/actions";
+import Avatar from "@/components/Avatar";
+import { getDiscordIdentity } from "@/lib/profile";
 import Logo from "@/components/Logo";
 import type { Viewer } from "@/lib/roles";
 
@@ -38,7 +41,7 @@ export default function DashShell({
 
   return (
     <div className="dash dark flex flex-1 flex-col bg-background text-foreground md:flex-row">
-      <aside className="flex shrink-0 flex-col gap-4 border-b bg-card p-4 md:w-60 md:border-r md:border-b-0">
+      <aside className="sticky top-0 z-10 flex shrink-0 flex-col gap-4 border-b bg-card p-4 md:h-dvh md:w-60 md:overflow-y-auto md:border-r md:border-b-0">
         <Logo />
         <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto md:flex-col md:gap-4 md:overflow-visible">
           {groups.map((g, i) => (
@@ -53,9 +56,23 @@ export default function DashShell({
             </div>
           ))}
         </nav>
-        <p className="mt-auto hidden truncate text-xs text-muted-foreground md:block">
-          {viewer.discordName ?? viewer.user.email}
-        </p>
+        <div className="flex items-center gap-1 md:mt-auto md:flex-col md:items-stretch">
+          <div className="hidden items-center gap-2 px-3 md:flex">
+            <Avatar
+              source="discord"
+              discordUrl={getDiscordIdentity(viewer.user).avatarUrl}
+              size={28}
+              className="rounded-full [clip-path:none]"
+            />
+            <p className="truncate text-sm">{viewer.discordName ?? viewer.user.email}</p>
+          </div>
+          <form action={signOut}>
+            <button type="submit" className={`${linkClass} w-full cursor-pointer`}>
+              <LogOut className="size-4" aria-hidden />
+              Log out
+            </button>
+          </form>
+        </div>
       </aside>
       <main className="flex-1 p-5 md:p-10">
         <div className={`mx-auto ${wide ? "max-w-6xl" : "max-w-3xl"}`}>{children}</div>

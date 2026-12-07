@@ -1,6 +1,9 @@
 "use client";
 
+import { useActionState } from "react";
 import { deleteServer } from "./servers/actions";
+import { FormError } from "@/app/admin/AdminForms";
+import type { FormState } from "@/app/register/actions";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function DeleteServerButton({ id, name }: { id: string; name: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(deleteServer, {});
   return (
     <AlertDialog>
       <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>Delete</AlertDialogTrigger>
@@ -23,12 +27,13 @@ export default function DeleteServerButton({ id, name }: { id: string; name: str
           <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
           <AlertDialogDescription>This removes the server from the list for good. It can&apos;t be undone.</AlertDialogDescription>
         </AlertDialogHeader>
+        {state.error && <FormError>{state.error}</FormError>}
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <form action={deleteServer}>
+          <form action={action}>
             <input type="hidden" name="id" value={id} />
-            <Button type="submit" variant="destructive">
-              Delete server
+            <Button type="submit" variant="destructive" disabled={pending}>
+              {pending ? "Deleting…" : "Delete server"}
             </Button>
           </form>
         </AlertDialogFooter>

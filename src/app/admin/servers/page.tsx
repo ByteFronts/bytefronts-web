@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { HideForm, UnhideForm } from "../AdminForms";
+import DeleteServerButton from "@/app/dashboard/DeleteServerButton";
 
 export const metadata: Metadata = { title: `Servers · Admin · ${siteConfig.name}` };
 
@@ -68,7 +69,10 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/servers"
                     {s.address} · {names.get(s.owner_id) ?? s.owner_id.slice(0, 8)}
                   </p>
                   {s.is_hidden && <p className="text-sm">Reason: {s.hidden_reason}</p>}
-                  {s.is_hidden ? <UnhideForm id={s.id} /> : <HideForm id={s.id} />}
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    {s.is_hidden ? <UnhideForm id={s.id} /> : <HideForm id={s.id} />}
+                    <DeleteServerButton id={s.id} name={s.name} />
+                  </div>
                 </CardContent>
               </Card>
             </li>
