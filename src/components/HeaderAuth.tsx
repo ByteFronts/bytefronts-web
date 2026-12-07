@@ -18,13 +18,13 @@ async function Account() {
   const viewer = await getViewer();
   if (!viewer) return <LoginLink />;
 
-  const { avatarUrl } = getDiscordIdentity(viewer.user);
+  const { avatarUrl, name } = getDiscordIdentity(viewer.user);
   // Owners and admins land in the dashboard (the profile is a page inside it); players go straight to their profile.
   const isOwner = viewer.role !== "player";
   return (
     <Link href={isOwner ? "/dashboard" : "/profile"} className="btn gap-2.5 pb-2 pl-1.5 pr-4 pt-1.5">
-      <Avatar source="discord" discordUrl={avatarUrl} size={28} />
-      {isOwner ? "Dashboard" : "Profile"}
+      <Avatar source="discord" discordUrl={avatarUrl} size={28} className="rounded-full [clip-path:none]" />
+      {name || (isOwner ? "Dashboard" : "Profile")}
     </Link>
   );
 }

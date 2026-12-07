@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { saveProfile, signOut, type FormState } from "./actions";
+import { saveProfile, type FormState } from "./actions";
+import LogoutButton from "@/app/dashboard/LogoutButton";
 import { Steps } from "./RegisterShell";
 import Avatar from "@/components/Avatar";
 import Confetti from "@/components/Confetti";
@@ -62,9 +63,7 @@ export default function RegisterForm({ discordName, discordAvatar }: { discordNa
           <p className="text-[10px] text-muted">Logged in with Discord</p>
           <p className="truncate text-sm font-medium">{discordName}</p>
         </div>
-        <form action={signOut}>
-          <button className="text-xs text-brand hover:underline">Change</button>
-        </form>
+        <LogoutButton className="cursor-pointer text-xs text-brand hover:underline">Change</LogoutButton>
       </div>
 
       <form action={action} className="mt-5 space-y-5">

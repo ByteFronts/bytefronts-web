@@ -43,7 +43,7 @@ export async function signInWithDiscord(formData?: FormData) {
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/");
+  redirect("/minefriend");
 }
 
 const values = <T extends readonly { value: string }[]>(list: T) =>

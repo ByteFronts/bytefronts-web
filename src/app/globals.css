@@ -523,3 +523,20 @@ a.bp-callout:hover {
     transition: none !important;
   }
 }
+
+/* Sidebar Admin dropdown: slide the links open and closed. Browsers without ::details-content just toggle instantly. */
+@media (min-width: 48rem) {
+  .nav-drop {
+    interpolate-size: allow-keywords;
+  }
+  .nav-drop::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: block-size 250ms ease, opacity 200ms ease, content-visibility 250ms allow-discrete;
+  }
+  .nav-drop[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}

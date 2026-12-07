@@ -1,13 +1,13 @@
-import Link from "next/link";
-import { ArrowLeft, Inbox, LayoutDashboard, LogOut, ScrollText, Server, Shield, User, Users } from "lucide-react";
-import { signOut } from "@/app/register/actions";
+import NavLink from "./NavLink";
+import { ArrowLeft, ChevronDown, Inbox, LayoutDashboard, ScrollText, Server, Shield, User, Users } from "lucide-react";
+import LogoutButton from "./LogoutButton";
 import Avatar from "@/components/Avatar";
 import { getDiscordIdentity } from "@/lib/profile";
 import Logo from "@/components/Logo";
 import type { Viewer } from "@/lib/roles";
 
 const linkClass =
-  "flex items-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition hover:bg-muted hover:text-foreground";
+  "flex items-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-[0.97] active:bg-muted/70";
 
 const admin = [
   { href: "/admin", label: "Overview", Icon: Shield },
@@ -17,44 +17,51 @@ const admin = [
   { href: "/admin/audit", label: "Audit", Icon: ScrollText },
 ];
 
+const main = [
+  { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { href: "/profile", label: "Profile", Icon: User },
+];
+
+const back = [{ href: "/minefriend", label: "MineFriend", Icon: ArrowLeft }];
+
 // Sidebar on desktop, a scrolling link row on mobile. `dash dark` scopes the shadcn theme to this subtree.
-// shortcut: no active-link highlight (needs a client component for usePathname), add if the nav grows.
 export default function DashShell({
   viewer,
   wide = false,
+  adminOpen = false,
   children,
 }: {
   viewer: Viewer;
   wide?: boolean;
+  adminOpen?: boolean;
   children: React.ReactNode;
 }) {
-  const groups = [
-    {
-      links: [
-        { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
-        { href: "/profile", label: "Profile", Icon: User },
-      ],
-    },
-    ...(viewer.role === "admin" ? [{ title: "Admin", links: admin }] : []),
-    { links: [{ href: "/minefriend", label: "MineFriend", Icon: ArrowLeft }] },
-  ];
+  const navLinks = (links: typeof admin) =>
+    links.map(({ href, label, Icon }) => (
+      <NavLink key={href} href={href} className={linkClass}>
+        <Icon className="size-4" aria-hidden />
+        {label}
+      </NavLink>
+    ));
 
   return (
     <div className="dash dark flex flex-1 flex-col bg-background text-foreground md:flex-row">
       <aside className="sticky top-0 z-10 flex shrink-0 flex-col gap-4 border-b bg-card p-4 md:h-dvh md:w-60 md:overflow-y-auto md:border-r md:border-b-0">
         <Logo />
         <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto md:flex-col md:gap-4 md:overflow-visible">
-          {groups.map((g, i) => (
-            <div key={i} className="flex gap-1 md:flex-col">
-              {"title" in g && <p className="hidden px-3 text-xs font-medium text-muted-foreground md:block">{g.title}</p>}
-              {g.links.map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className={linkClass}>
-                  <Icon className="size-4" aria-hidden />
-                  {label}
-                </Link>
-              ))}
-            </div>
-          ))}
+          <div className="flex gap-1 md:flex-col">{navLinks(main)}</div>
+          {viewer.role === "admin" && (
+            // Native <details>: toggles without client JS. Admin pages open it since they share the layout.
+            <details open={adminOpen} className="nav-drop group flex gap-1 md:flex-col">
+              <summary className={`${linkClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                <Shield className="size-4" aria-hidden />
+                Admin
+                <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="flex gap-1 md:mt-1 md:ml-3 md:flex-col md:border-l md:pl-2">{navLinks(admin)}</div>
+            </details>
+          )}
+          <div className="flex gap-1 md:flex-col">{navLinks(back)}</div>
         </nav>
         <div className="flex items-center gap-1 md:mt-auto md:flex-col md:items-stretch">
           <div className="hidden items-center gap-2 px-3 md:flex">
@@ -66,12 +73,7 @@ export default function DashShell({
             />
             <p className="truncate text-sm">{viewer.discordName ?? viewer.user.email}</p>
           </div>
-          <form action={signOut}>
-            <button type="submit" className={`${linkClass} w-full cursor-pointer`}>
-              <LogOut className="size-4" aria-hidden />
-              Log out
-            </button>
-          </form>
+          <LogoutButton className={`${linkClass} w-full cursor-pointer`} />
         </div>
       </aside>
       <main className="flex-1 p-5 md:p-10">
