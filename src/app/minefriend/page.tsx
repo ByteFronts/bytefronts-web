@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import AsciiField from "@/components/AsciiField";
 import MatchShowcase from "@/components/MatchShowcase";
 import PixelScene from "@/components/PixelScene";
 import ScrollUi from "@/components/ScrollUi";
@@ -114,7 +113,6 @@ export default function MineFriend() {
         </section>
 
         <section id="contact" className="relative overflow-hidden border-t border-line py-20 md:py-28">
-          <AsciiField />
           <div className="relative mx-auto w-full max-w-6xl px-6">
             <h2 data-ascii-quiet className="w-fit font-display text-4xl font-bold tracking-tight sm:text-5xl">
               Ready to find your squad?

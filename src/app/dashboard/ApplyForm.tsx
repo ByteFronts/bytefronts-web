@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { submitApplication } from "./actions";
+import { submitApplication } from "./application-actions";
 import type { FormState } from "@/app/register/actions";
 import { Chips, ErrorBanner, Field, Segmented, inputClass } from "@/components/form/controls";
 import { EDITIONS, PLAY_STYLES, SIZE_BUCKETS } from "@/lib/config";

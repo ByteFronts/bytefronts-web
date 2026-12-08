@@ -6,6 +6,8 @@ import { siteConfig } from "@/lib/config";
 import { getDiscordIdentity, normalizeProfile, PROFILE_COLUMNS } from "@/lib/profile";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { deleteRegistration } from "@/app/register/actions";
+import { getViewer } from "@/lib/roles";
+import DashShell from "@/app/dashboard/DashShell";
 import ProfileEditor from "./ProfileEditor";
 
 export const metadata: Metadata = { title: `Profile · ${siteConfig.name}` };
@@ -38,6 +40,18 @@ async function ProfileContent() {
   const discord = getDiscordIdentity(user);
   const profile = normalizeProfile(row);
   if (!profile.display_name) profile.display_name = discord.name;
+
+  // Owners and admins see the profile inside the dashboard; everyone else gets the plain site page.
+  const viewer = await getViewer();
+  if (viewer && viewer.role !== "player") {
+    return (
+      <DashShell viewer={viewer} wide>
+        <div className="site-tokens">
+          <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} embedded />
+        </div>
+      </DashShell>
+    );
+  }
 
   return (
     <>

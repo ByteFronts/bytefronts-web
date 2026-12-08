@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
   --bg: #0b0f14;
@@ -29,6 +33,23 @@
   --color-brand-ink: var(--brand-ink);
   --color-discord: var(--discord);
   --color-discord-hover: var(--discord-hover);
+  /* shadcn names. Only defined under .dash, so no other page uses them. muted and card above are shared. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
 }
@@ -78,6 +99,43 @@ body {
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 3px;
+}
+
+/*
+ * shadcn theme for the dashboard only. The site uses --muted as a text colour and --card as
+ * a panel colour; here they follow shadcn (muted = quiet background, muted-foreground = text),
+ * so inside .dash use text-muted-foreground, never text-muted.
+ */
+.dash {
+  --background: #0b0f14;
+  --foreground: #f2f5f7;
+  --card: #10151b;
+  --card-foreground: #f2f5f7;
+  --popover: #131921;
+  --popover-foreground: #f2f5f7;
+  --primary: #5bd66a;
+  --primary-foreground: #07210d;
+  --secondary: #1a222c;
+  --secondary-foreground: #f2f5f7;
+  --muted: #1a222c;
+  --muted-foreground: #9aa6b2;
+  --accent: #1a222c;
+  --accent-foreground: #f2f5f7;
+  --destructive: #f87171;
+  --border: #222b36;
+  --input: #2c3745;
+  --ring: #5bd66a;
+}
+/* Site components embedded in .dash (the profile editor) still use text-muted as a text colour. */
+.dash .site-tokens {
+  --muted: #9aa6b2;
+}
+@layer base {
+  .dash *,
+  .dash ::after,
+  .dash ::before {
+    border-color: var(--border);
+  }
 }
 
 /* Black-and-white pages (ByteFronts home, legal): re-point the brand tokens for the subtree. */
@@ -207,6 +265,48 @@ body {
   button.chip:active {
     transform: translateY(1px);
   }
+
+  /*
+   * ByteFronts pages: flat, crisp buttons (no bevel, no pixel corners). Default is a hairline
+   * outline in the text colour; .btn-brand is solid. Colours follow currentColor, so a
+   * Tailwind text-* utility re-themes a button (e.g. dark buttons on the white CTA card).
+   */
+  .mono .btn {
+    clip-path: none;
+    border-radius: 6px;
+    padding: 0.7rem 1.15rem;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 28%, transparent);
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      box-shadow 0.2s var(--ease-out-expo),
+      opacity 0.2s var(--ease-out-expo),
+      transform 0.06s;
+  }
+  .mono .btn:hover {
+    filter: none;
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+  }
+  .mono .btn:active {
+    transform: scale(0.98);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+  }
+  .mono .btn-brand,
+  .mono .btn-brand:hover,
+  .mono .btn-brand:active {
+    background-color: var(--fg);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  .mono .btn-brand:hover {
+    opacity: 0.86;
+  }
+  /* Outer ring: an inset one vanishes on solid white buttons. --ring lets light surfaces flip it. */
+  .mono .btn:focus-visible {
+    outline: 2px solid var(--ring, var(--fg));
+    outline-offset: 3px;
+  }
 }
 
 /* The grass, dirt and stone strip the pages stand on. */
@@ -264,9 +364,87 @@ body {
 .anim-sweep { animation: sweep 0.8s ease-out both; }
 .anim-draw-circle { stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw 0.6s ease-out 0.1s forwards; }
 .anim-draw-check { stroke-dasharray: 36; stroke-dashoffset: 36; animation: draw 0.4s ease-out 0.6s forwards; }
+.draw-check path { stroke-dasharray: 36; stroke-dashoffset: 36; animation: draw 0.4s ease-out forwards; }
 .anim-pop { animation: pop 0.35s ease-out; }
 .anim-hero { animation: hero-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .anim-blink { animation: blink 1.6s steps(2, jump-none) infinite; }
+
+/*
+ * Blueprint frame (ByteFronts home). Content sits in a column bounded by dashed rails,
+ * on a faint dot grid. Sections meet at .bp-join lines marked with small corner squares.
+ */
+.bp-dots {
+  overflow-x: clip; /* corner squares poke 4px past the rails on narrow screens */
+  background: radial-gradient(circle, rgba(242, 245, 247, 0.09) 1px, transparent 1.6px) 0 0 / 24px 24px;
+}
+.bp-frame {
+  background: var(--bg);
+  border-inline: 1px dashed var(--line);
+}
+.bp-join {
+  position: relative;
+  border-top: 1px dashed var(--line);
+}
+.bp-join::before,
+.bp-join::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg);
+  border: 1px solid var(--muted);
+}
+.bp-join::before { left: -4px; }
+.bp-join::after { right: -4px; }
+
+/* Dashed annotation box with bracket corners, like a label on a technical drawing. */
+.bp-callout {
+  --c: var(--fg);
+  --l: 9px;
+  border: 1px dashed color-mix(in srgb, var(--fg) 30%, transparent);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l),
+    color-mix(in srgb, var(--bg) 85%, transparent);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+a.bp-callout {
+  transition: background-color 0.2s var(--ease-out-expo);
+}
+a.bp-callout:hover {
+  background-color: var(--surface);
+}
+
+/* Cloudflare-style house curve for state changes on the ByteFronts pages. */
+:root {
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Header nav links hide while scrolling down and come back on scroll up (NavHideOnScroll.tsx). */
+.header-collapse {
+  max-height: 3rem;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  transition:
+    max-height 0.3s var(--ease-out-expo),
+    opacity 0.2s var(--ease-out-expo),
+    padding 0.3s var(--ease-out-expo),
+    visibility 0.3s;
+}
+[data-nav-hidden] .header-collapse {
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  padding-bottom: 0;
+}
 
 /* Nav links: a 2px bar under the current page and on hover. */
 .nav-link {
@@ -343,5 +521,22 @@ body {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Sidebar Admin dropdown: slide the links open and closed. Browsers without ::details-content just toggle instantly. */
+@media (min-width: 48rem) {
+  .nav-drop {
+    interpolate-size: allow-keywords;
+  }
+  .nav-drop::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: block-size 250ms ease, opacity 200ms ease, content-visibility 250ms allow-discrete;
+  }
+  .nav-drop[open]::details-content {
+    block-size: auto;
+    opacity: 1;
   }
 }

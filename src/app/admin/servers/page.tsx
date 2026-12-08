@@ -3,9 +3,12 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
 import { siteConfig } from "@/lib/config";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import AdminNav from "../AdminNav";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { HideForm, UnhideForm } from "../AdminForms";
+import DeleteServerButton from "@/app/dashboard/DeleteServerButton";
 
 export const metadata: Metadata = { title: `Servers · Admin · ${siteConfig.name}` };
 
@@ -35,27 +38,43 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/servers"
   return (
     <>
       <form className="mb-6 flex gap-2" role="search">
-        <input name="q" defaultValue={raw?.slice(0, 64) ?? ""} maxLength={64} placeholder="Filter by name or address" aria-label="Filter servers" className="w-full max-w-sm rounded-lg border border-white/10 bg-transparent px-3 py-2" />
-        <button type="submit" className="btn">Filter</button>
+        <Input
+          name="q"
+          defaultValue={raw?.slice(0, 64) ?? ""}
+          maxLength={64}
+          placeholder="Filter by name or address"
+          aria-label="Filter servers"
+          className="max-w-sm"
+        />
+        <Button type="submit" variant="outline">
+          Filter
+        </Button>
       </form>
       {!servers?.length ? (
-        <p className="slot px-6 py-10 text-muted">No servers found.</p>
+        <p className="rounded-lg border px-6 py-10 text-muted-foreground">No servers found.</p>
       ) : (
         <ul className="space-y-3">
           {servers.map((s) => (
-            <li key={s.id} className="panel space-y-3 p-5 pb-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="truncate font-display text-lg font-bold">{s.name}</h2>
-                <div className="flex gap-2">
-                  {suspended.has(s.owner_id) && <span className="chip px-3 py-1 text-xs">Owner suspended</span>}
-                  {s.is_hidden && <span className="chip px-3 py-1 text-xs">Hidden</span>}
-                </div>
-              </div>
-              <p className="text-sm text-muted">
-                {s.address} · {names.get(s.owner_id) ?? s.owner_id.slice(0, 8)}
-              </p>
-              {s.is_hidden && <p className="text-sm">Reason: {s.hidden_reason}</p>}
-              {s.is_hidden ? <UnhideForm id={s.id} /> : <HideForm id={s.id} />}
+            <li key={s.id}>
+              <Card size="sm">
+                <CardContent className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="truncate font-medium">{s.name}</h2>
+                    <div className="flex gap-2">
+                      {suspended.has(s.owner_id) && <Badge variant="secondary">Owner suspended</Badge>}
+                      {s.is_hidden && <Badge variant="destructive">Hidden</Badge>}
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {s.address} · {names.get(s.owner_id) ?? s.owner_id.slice(0, 8)}
+                  </p>
+                  {s.is_hidden && <p className="text-sm">Reason: {s.hidden_reason}</p>}
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    {s.is_hidden ? <UnhideForm id={s.id} /> : <HideForm id={s.id} />}
+                    <DeleteServerButton id={s.id} name={s.name} />
+                  </div>
+                </CardContent>
+              </Card>
             </li>
           ))}
         </ul>
@@ -66,16 +85,11 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/servers"
 
 export default function ServersPage(props: PageProps<"/admin/servers">) {
   return (
-    <>
-      <SiteHeader current="/admin" />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-14 md:pt-20">
-        <h1 className="mb-8 font-display text-5xl font-bold tracking-tight">Servers</h1>
-        <AdminNav current="/admin/servers" />
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
-          <List searchParams={props.searchParams} />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </>
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold">Servers</h1>
+      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+        <List searchParams={props.searchParams} />
+      </Suspense>
+    </div>
   );
 }

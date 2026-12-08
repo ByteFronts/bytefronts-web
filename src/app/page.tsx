@@ -8,7 +8,6 @@ import { siteConfig } from "@/lib/config";
 const team = [
   { name: "sw1ft_z", role: "Founder & Developer", bio: "Don't be afraid to make a difference." },
   { name: "adx0.ry", role: "Software Engineer", bio: "La peace" },
-  { name: "Team member", role: "Role", bio: "Short bio goes here." },
 ];
 
 const links = [
@@ -17,43 +16,54 @@ const links = [
   { href: "#contact", label: "Contact" },
 ];
 
-const btnPrimary = "rounded-md bg-fg px-5 py-2.5 text-sm font-semibold text-bg transition hover:bg-fg/85";
-const btnOutline = "rounded-md border border-fg/40 px-5 py-2.5 text-sm font-semibold transition hover:border-fg hover:bg-fg/5";
-const h2 = "text-3xl font-semibold tracking-tight sm:text-4xl";
+const h2 = "font-medium text-4xl leading-none tracking-[-0.025em] sm:text-5xl";
 
 // The ByteFronts company page is strictly black and white (.mono re-points the brand tokens).
+// Layout is a "blueprint frame": one column between dashed rails, sections split by .bp-join lines.
 export default function Home() {
   return (
     <div className="mono contents">
-      <SiteHeader mono links={links} />
+      <SiteHeader mono links={links} cta={{ href: "/contact", label: "Contact us" }} collapse />
 
-      <main className="flex-1">
-        <section className="relative overflow-hidden border-b border-line">
-          <Spotlight />
-          <div className="relative mx-auto w-full max-w-6xl px-6 pb-20 pt-20 md:pb-28 md:pt-32">
-          <h1 className="anim-hero max-w-4xl text-[clamp(2.75rem,7.5vw,6rem)] font-semibold leading-[1] tracking-[-0.035em]">
-            We build the ideas others overlook.
-          </h1>
-          <div className="anim-hero mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between" style={{ animationDelay: "0.12s" }}>
-            <p className="max-w-md text-lg leading-relaxed text-muted">
-              In a world chasing the future, we choose to build it.
-              <br />
-              Built by gamers, for gamers.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href="#work" className={btnPrimary}>View our work</a>
-              <a href="#contact" className={btnOutline}>Contact us</a>
+      <main className="bp-dots flex-1 px-3 sm:px-6">
+        <div className="bp-frame mx-auto w-full max-w-6xl">
+          <section className="relative">
+            <Spotlight />
+            <div className="relative grid gap-12 px-6 pb-16 pt-20 md:grid-cols-[1fr_auto] md:items-end md:px-12 md:pb-24 md:pt-32">
+              <div>
+                <h1 className="anim-hero max-w-4xl text-[clamp(2.75rem,7vw,5.5rem)] font-medium leading-[0.98] tracking-[-0.035em]">
+                  We build the ideas others overlook.
+                </h1>
+                <p
+                  className="anim-hero mt-8 max-w-md text-lg leading-relaxed text-muted"
+                  style={{ animationDelay: "0.12s" }}
+                >
+                  In a world chasing the future, we choose to build it.
+                </p>
+                <div className="anim-hero mt-10 flex flex-wrap gap-3" style={{ animationDelay: "0.2s" }}>
+                  <a href="#work" className="btn btn-brand">View our work</a>
+                  <Link href="/contact" className="btn">Contact us</Link>
+                </div>
+              </div>
+
+              <div className="anim-hero flex flex-col gap-3 text-sm md:w-56" style={{ animationDelay: "0.3s" }}>
+                <p className="bp-callout px-4 py-3">
+                  <span className="block text-muted">Built by</span>
+                  2 Gamers, for all Gamers
+                </p>
+                <Link href="/minefriend" className="bp-callout px-4 py-3">
+                  <span className="block text-muted">Live now</span>
+                  MineFriend →
+                </Link>
+              </div>
             </div>
-          </div>
-          </div>
-        </section>
+          </section>
 
-        <section id="work" className="border-b border-line py-20 md:py-28">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <h2 className={h2}>What we&apos;re building</h2>
+          <section id="work" className="bp-join">
+            <h2 className={`${h2} px-6 pb-10 pt-10 md:px-12 md:pt-14`}>What we&apos;re building</h2>
 
-            <article className="panel mt-10 grid gap-10 p-8 md:grid-cols-[1fr_minmax(0,24rem)] md:p-12">
-              <div className="flex flex-col">
+            <article className="grid border-t border-dashed border-line md:grid-cols-[1fr_minmax(0,26rem)]">
+              <div className="flex flex-col px-6 py-10 md:px-12 md:py-14">
                 <p className="text-sm text-muted">Available now</p>
                 <h3 className="mt-2 font-display text-4xl font-bold tracking-tight">MineFriend</h3>
                 <p className="mt-4 max-w-md leading-relaxed text-muted">
@@ -64,59 +74,65 @@ export default function Home() {
                   Open MineFriend
                 </Link>
               </div>
-              <div className="slot self-start p-4 pb-5">
-                <MatchCard
-                  label="Try it: tap a tag"
-                  name="Alex"
-                  subtitle="Java, evenings, chill"
-                  match={87}
-                  avatar="brand"
-                  tags={[{ text: "Survival", active: true }, { text: "Redstone" }, { text: "Building" }]}
-                />
+              <div className="border-t border-dashed border-line px-6 py-10 md:border-l md:border-t-0 md:px-10 md:py-14">
+                <div className="slot p-4 pb-5">
+                  <MatchCard
+                    label="Try it: tap a tag"
+                    name="Alex"
+                    subtitle="Java, evenings, chill"
+                    match={87}
+                    avatar="brand"
+                    tags={[{ text: "Survival", active: true }, { text: "Redstone" }, { text: "Building" }]}
+                  />
+                </div>
               </div>
             </article>
 
-            <div className="mt-4 flex flex-col gap-2 rounded-md border border-dashed border-line px-8 py-6 sm:flex-row sm:items-center sm:justify-between md:px-12">
-              <h3 className="text-lg font-semibold">Next project</h3>
+            <div className="flex flex-col gap-2 border-t border-dashed border-line px-6 py-6 sm:flex-row sm:items-center sm:justify-between md:px-12">
+              <h3 className="text-lg font-medium">Next project</h3>
               <p className="text-sm text-muted">In development. More tools that make Minecraft more social.</p>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section id="team" className="relative overflow-hidden py-20 md:py-28">
-          <AsciiField rgb="242, 245, 247" />
-          <div className="relative mx-auto w-full max-w-6xl px-6">
-            <h2 data-ascii-quiet className={`w-fit ${h2}`}>The people behind the work</h2>
-            <ul className="mt-10 grid gap-4 md:grid-cols-3">
-              {team.map((m) => (
-                <li key={m.name} className="rounded-md border border-line bg-surface p-6">
+          {/* clip with a margin so the canvas stays inside but the .bp-join corner squares still show */}
+          <section id="team" className="bp-join relative [overflow-clip-margin:8px] [overflow:clip]">
+            <AsciiField rgb="242, 245, 247" />
+            <h2 data-ascii-quiet className={`relative w-fit ${h2} px-6 pb-10 pt-10 md:px-12 md:pt-14`}>
+              The people behind the work
+            </h2>
+            <ul className="relative grid border-t border-dashed border-line md:grid-cols-2">
+              {team.map((m, i) => (
+                <li
+                  key={m.name}
+                  className={`bg-bg/80 px-6 py-10 md:px-10 ${i > 0 ? "border-t border-dashed border-line md:border-l md:border-t-0" : ""}`}
+                >
                   <span
                     aria-hidden
-                    className="flex h-12 w-12 items-center justify-center rounded-md border border-line bg-bg text-sm font-semibold uppercase"
+                    className="flex h-12 w-12 rounded-full items-center justify-center bg-surface text-sm font-semibold uppercase"
                   >
                     {m.name.slice(0, 2)}
                   </span>
-                  <h3 className="mt-5 text-lg font-semibold">{m.name}</h3>
+                  <h3 className="mt-6 text-lg font-medium">{m.name}</h3>
                   <p className="text-sm text-muted">{m.role}</p>
                   <p className="mt-4 text-sm leading-relaxed text-fg/80">{m.bio}</p>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
+          </section>
 
-        <section id="contact" className="py-20 md:py-28">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <h2 className={h2}>Get in touch</h2>
-            <p className="mt-4 max-w-md leading-relaxed text-muted">
-              Questions, partnerships or feedback? Send us a message, or reach the team on Discord.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/contact" className={btnPrimary}>Send us a message</Link>
-              <a href={siteConfig.discordInvite} className={btnOutline}>Join our Discord</a>
+          <section id="contact" className="bp-join p-3 sm:p-6">
+            <div className="panel rounded-3xl bg-fg shadow-none [--ring:var(--bg)] [clip-path:none] px-6 py-10 text-bg md:px-12 md:py-14">
+              <h2 className={h2}>Get in touch</h2>
+              <p className="mt-5 max-w-md leading-relaxed text-bg/70">
+                Questions, partnerships or feedback? Send us a message, or reach the team on Discord.
+              </p>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Link href="/contact" className="btn btn-brand bg-bg text-fg">Send us a message</Link>
+                <a href={siteConfig.discordInvite} className="btn text-bg">Join our Discord</a>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       <SiteFooter mono />

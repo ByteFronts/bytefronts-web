@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
 import { siteConfig } from "@/lib/config";
 import { isDiscordInvite } from "@/lib/servers";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import AdminNav from "../../AdminNav";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { ApproveForm, RejectForm } from "./ReviewForms";
 
 export const metadata: Metadata = { title: `Application · Admin · ${siteConfig.name}` };
@@ -45,46 +45,49 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <dl className="panel space-y-4 p-6 pb-7">
-        {rows.map(([k, v]) => (
-          <div key={k}>
-            <dt className="text-xs font-medium text-muted">{k}</dt>
-            <dd className="mt-1 whitespace-pre-wrap break-words text-sm">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <aside className="panel h-fit space-y-6 p-6 pb-7">
-        {a.status === "pending" ? (
-          <>
-            <ApproveForm id={a.id} />
-            <RejectForm id={a.id} />
-          </>
-        ) : (
-          <div>
-            <p className="font-display text-lg font-bold capitalize">{a.status}</p>
-            {a.reject_reason && <p className="mt-2 text-sm text-muted">Reason: {a.reject_reason}</p>}
-            {a.reviewed_at && (
-              <p className="mt-2 text-xs text-muted">{new Date(a.reviewed_at).toLocaleString("en-GB")}</p>
-            )}
-          </div>
-        )}
-      </aside>
+      <Card>
+        <CardContent>
+          <dl className="space-y-4">
+            {rows.map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xs font-medium text-muted-foreground">{k}</dt>
+                <dd className="mt-1 text-sm break-words whitespace-pre-wrap">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+      </Card>
+      <Card className="h-fit">
+        <CardContent className="space-y-6">
+          {a.status === "pending" ? (
+            <>
+              <ApproveForm id={a.id} />
+              <RejectForm id={a.id} />
+            </>
+          ) : (
+            <div>
+              <Badge variant={a.status === "approved" ? "default" : "destructive"} className="capitalize">
+                {a.status}
+              </Badge>
+              {a.reject_reason && <p className="mt-2 text-sm text-muted-foreground">Reason: {a.reject_reason}</p>}
+              {a.reviewed_at && (
+                <p className="mt-2 text-xs text-muted-foreground">{new Date(a.reviewed_at).toLocaleString("en-GB")}</p>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
 
 export default function ApplicationPage(props: PageProps<"/admin/applications/[id]">) {
   return (
-    <>
-      <SiteHeader current="/admin" />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 pt-14 md:pt-20">
-        <h1 className="mb-8 font-display text-5xl font-bold tracking-tight">Application</h1>
-        <AdminNav current="/admin/applications" />
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
-          <Detail params={props.params} />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </>
+    <div className="space-y-6">
+      <h1 className="font-display text-2xl font-bold">Application</h1>
+      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+        <Detail params={props.params} />
+      </Suspense>
+    </div>
   );
 }

@@ -1,12 +1,43 @@
 "use client";
 
-import { deleteServer } from "./actions";
+import { useActionState } from "react";
+import { deleteServer } from "./servers/actions";
+import { FormError } from "@/app/admin/AdminForms";
+import type { FormState } from "@/app/register/actions";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
-export default function DeleteServerButton({ id }: { id: string }) {
+export default function DeleteServerButton({ id, name }: { id: string; name: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(deleteServer, {});
   return (
-    <form action={deleteServer} onSubmit={(e) => { if (!confirm("Delete this server?")) e.preventDefault(); }}>
-      <input type="hidden" name="id" value={id} />
-      <button className="text-sm text-red-400 underline transition hover:text-red-300">Delete</button>
-    </form>
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>Delete</AlertDialogTrigger>
+      {/* The dialog is portaled to <body>, outside the dashboard wrapper, so it carries the theme itself. */}
+      <AlertDialogContent className="dash dark">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
+          <AlertDialogDescription>This removes the server from the list for good. It can&apos;t be undone.</AlertDialogDescription>
+        </AlertDialogHeader>
+        {state.error && <FormError>{state.error}</FormError>}
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <form action={action}>
+            <input type="hidden" name="id" value={id} />
+            <Button type="submit" variant="destructive" disabled={pending}>
+              {pending ? "Deleting…" : "Delete server"}
+            </Button>
+          </form>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

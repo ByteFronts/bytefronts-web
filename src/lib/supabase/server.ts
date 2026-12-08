@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { supabaseKey, supabaseUrl } from "./env";
 
 export function isSupabaseConfigured() {
@@ -7,6 +8,8 @@ export function isSupabaseConfigured() {
 }
 
 export async function createClient() {
+  // Request-time only: Supabase's session check calls Date.now(), which breaks prerendering (e.g. not-found shells).
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(
