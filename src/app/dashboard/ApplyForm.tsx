@@ -24,6 +24,7 @@ export default function ApplyForm() {
   const [invite, setInvite] = useState("");
   const [about, setAbout] = useState("");
   const [why, setWhy] = useState("");
+  const [email, setEmail] = useState("");
   const today = new Date().toISOString().slice(0, 10);
 
   if (state.ok) {
@@ -145,6 +146,26 @@ export default function ApplyForm() {
             maxLength={500}
             value={why}
             onChange={(e) => setWhy(e.target.value)}
+            className={inputClass}
+            required
+          />
+        </Field>
+
+        <Field
+          label="Contact email"
+          htmlFor="contact_email"
+          hint="For status updates only"
+          error={fe.contact_email?.[0]}
+        >
+          <input
+            id="contact_email"
+            name="contact_email"
+            type="email"
+            maxLength={254}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="you@example.com"
             className={inputClass}
             required
           />

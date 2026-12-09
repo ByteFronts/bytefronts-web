@@ -26,6 +26,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
     running_since: formData.get("running_since") ?? "",
     discord_link: formData.get("discord_link") ?? "",
     why_join: formData.get("why_join") ?? "",
+    contact_email: formData.get("contact_email") ?? "",
   });
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
 

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
 import { reasonSchema } from "@/lib/owners";
 import type { FormState } from "@/app/register/actions";
+import { notifyOwner } from "./notify";
 
 const GENERIC = "Something went wrong. Please try again.";
 
@@ -34,14 +35,24 @@ function reason(fd: FormData) {
 
 export async function approveApplication(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
-  return call("approve_application", { app_id: str(fd, "id") });
+  const id = str(fd, "id");
+  const supabase = await createClient();
+  const { data: app } = await supabase.from("owner_applications").select("user_id").eq("id", id).maybeSingle();
+  const res = await call("approve_application", { app_id: id });
+  if (res.ok && app) await notifyOwner(app.user_id, "approved");
+  return res;
 }
 
 export async function rejectApplication(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
   const r = reason(fd);
   if (!("value" in r)) return r.state;
-  return call("reject_application", { app_id: str(fd, "id"), reason: r.value });
+  const id = str(fd, "id");
+  const supabase = await createClient();
+  const { data: app } = await supabase.from("owner_applications").select("user_id").eq("id", id).maybeSingle();
+  const res = await call("reject_application", { app_id: id, reason: r.value });
+  if (res.ok && app) await notifyOwner(app.user_id, "rejected", r.value);
+  return res;
 }
 
 export async function setServerHidden(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -50,14 +61,22 @@ export async function setServerHidden(_prev: FormState, fd: FormData): Promise<F
   if (!hidden) return call("set_server_hidden", { server_id: str(fd, "id"), hidden, reason: null });
   const r = reason(fd);
   if (!("value" in r)) return r.state;
-  return call("set_server_hidden", { server_id: str(fd, "id"), hidden, reason: r.value });
+  const id = str(fd, "id");
+  const supabase = await createClient();
+  const { data: server } = await supabase.from("servers").select("owner_id").eq("id", id).maybeSingle();
+  const res = await call("set_server_hidden", { server_id: id, hidden, reason: r.value });
+  if (res.ok && server) await notifyOwner(server.owner_id, "removed", r.value);
+  return res;
 }
 
 export async function setOwnerStatus(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
   const status = z.enum(["active", "suspended"]).safeParse(str(fd, "status"));
   if (!status.success) return { error: GENERIC };
-  return call("set_owner_status", { target: str(fd, "user_id"), status: status.data });
+  const target = str(fd, "user_id");
+  const res = await call("set_owner_status", { target, status: status.data });
+  if (res.ok) await notifyOwner(target, status.data === "suspended" ? "suspended" : "reactivated");
+  return res;
 }
 
 export async function markAuditReviewed(_prev: FormState, fd: FormData): Promise<FormState> {
