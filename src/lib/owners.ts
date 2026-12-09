@@ -33,6 +33,7 @@ export const applicationSchema = z.object({
     .refine((v) => v <= new Date().toISOString().slice(0, 10), "Date can't be in the future"),
   discord_link: z.string().trim().refine(isDiscordInvite, "Use a discord.gg invite link"),
   why_join: required("a reason", 500),
+  contact_email: z.string().trim().max(254, "Max 254 characters").pipe(z.email("Enter a valid email address")),
 });
 
 export type ApplicationInput = z.infer<typeof applicationSchema>;

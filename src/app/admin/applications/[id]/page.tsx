@@ -39,6 +39,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
       ),
     ],
     ["Why join", a.why_join],
+    ["Contact email", a.contact_email ?? "Not provided"],
     ["Applicant", `${a.discord_username} (${a.discord_id})`],
     ["Submitted", new Date(a.created_at).toLocaleString("en-GB")],
   ];

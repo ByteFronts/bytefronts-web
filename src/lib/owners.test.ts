@@ -14,6 +14,7 @@ const valid = {
   running_since: "2024-01-15",
   discord_link: "https://discord.gg/abc-123",
   why_join: "We want more players.",
+  contact_email: "owner@example.com",
 };
 
 const failedKeys = (patch: Record<string, unknown>) => {

@@ -20,6 +20,11 @@ export default function Privacy() {
             your privacy choices.
           </li>
           <li>Your name, email address and message, if you use our contact form. We use these only to reply to you.</li>
+          <li>
+            If you apply to list a server: the application details, including a contact email address. We use that email
+            only to tell you when your application is approved or rejected, or your account or server is suspended or removed. Only our staff can see
+            it, and we never show it publicly.
+          </li>
         </ul>
         <p className="mt-2">We never see your Discord password.</p>
       </section>

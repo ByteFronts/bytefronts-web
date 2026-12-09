@@ -61,7 +61,7 @@ export function SiteHeader({
             {cta.label}
           </Link>
         )}
-        {auth && <HeaderAuth />}
+        {auth && <HeaderAuth href={current === "/minefriend" ? "/profile" : "/dashboard"} />}
         {collapse && <NavHideOnScroll />}
       </div>
     </header>

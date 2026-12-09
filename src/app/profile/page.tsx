@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { siteConfig } from "@/lib/config";
 import { getDiscordIdentity, normalizeProfile, PROFILE_COLUMNS } from "@/lib/profile";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -41,24 +40,15 @@ async function ProfileContent() {
   const profile = normalizeProfile(row);
   if (!profile.display_name) profile.display_name = discord.name;
 
-  // Owners and admins see the profile inside the dashboard; everyone else gets the plain site page.
+  // Everyone (players, owners, admins) sees the profile inside the dashboard.
   const viewer = await getViewer();
-  if (viewer && viewer.role !== "player") {
-    return (
-      <DashShell viewer={viewer} wide>
-        <div className="site-tokens">
-          <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} embedded />
-        </div>
-      </DashShell>
-    );
-  }
-
+  if (!viewer) redirect("/register");
   return (
-    <>
-      <SiteHeader current="/profile" />
-      <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} />
-      <SiteFooter />
-    </>
+    <DashShell viewer={viewer} wide>
+      <div className="site-tokens">
+        <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} embedded />
+      </div>
+    </DashShell>
   );
 }
 
