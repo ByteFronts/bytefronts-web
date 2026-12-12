@@ -5,7 +5,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { siteConfig } from "@/lib/config";
 import ContactForm from "./ContactForm";
 
-export const metadata: Metadata = { title: `Contact · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Contact" };
 
 const btnOutline = "rounded-md border border-fg/40 px-5 py-2.5 text-sm font-semibold transition hover:border-fg hover:bg-fg/5";
 

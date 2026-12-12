@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { HideForm, UnhideForm } from "../AdminForms";
 import DeleteServerButton from "@/app/dashboard/DeleteServerButton";
 
-export const metadata: Metadata = { title: `Servers · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Servers · Admin" };
 
 async function List({ searchParams }: { searchParams: PageProps<"/admin/servers">["searchParams"] }) {
   await requireAdmin();

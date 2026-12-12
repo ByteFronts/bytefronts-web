@@ -3,13 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { isDiscordInvite } from "@/lib/servers";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ApproveForm, RejectForm } from "./ReviewForms";
 
-export const metadata: Metadata = { title: `Application · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Application · Admin" };
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();

@@ -3,11 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-export const metadata: Metadata = { title: `Applications · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Applications · Admin" };
 
 const STATUSES = ["pending", "approved", "rejected"] as const;
 type Status = (typeof STATUSES)[number];

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { siteConfig } from "@/lib/config";
 
-export const metadata: Metadata = { title: `Terms · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Terms" };
 
 export default function Terms() {
   return (

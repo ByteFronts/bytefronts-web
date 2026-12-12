@@ -3,10 +3,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export const metadata: Metadata = { title: `Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Admin" };
 
 async function Overview() {
   await requireAdmin();

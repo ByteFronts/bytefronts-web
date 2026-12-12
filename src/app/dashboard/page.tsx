@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
-import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
-import RegisterShell from "@/app/register/RegisterShell";
+import RegisterShell, { Notice } from "@/app/register/RegisterShell";
 import DashShell from "./DashShell";
 import AdminView from "./views/AdminView";
 import ApplicantView from "./views/ApplicantView";
 import LoggedOutView from "./views/LoggedOutView";
 import OwnerView from "./views/OwnerView";
 
-export const metadata: Metadata = { title: `Dashboard · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Dashboard" };
 
 const dashboardCopy = {
   eyebrow: "Servers",
@@ -26,10 +25,10 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ erro
   if (!isSupabaseConfigured()) {
     return (
       <RegisterShell copy={dashboardCopy} backToMineFriend>
-        <p className="notch bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
+        <Notice className="mb-0">
           Supabase isn&apos;t configured yet. Copy <code>.env.example</code> to <code>.env.local</code> and fill in your
           Supabase URL and key.
-        </p>
+        </Notice>
       </RegisterShell>
     );
   }

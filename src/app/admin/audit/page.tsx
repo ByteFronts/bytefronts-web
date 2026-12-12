@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { AuditForm } from "../AdminForms";
 
-export const metadata: Metadata = { title: `Audit · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Audit · Admin" };
 
 async function Log() {
   await requireAdmin();

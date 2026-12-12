@@ -21,19 +21,27 @@ export function Field({
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-xs font-medium text-muted">
+        <label htmlFor={htmlFor} className="text-sm font-medium">
           {label}
         </label>
-        {hint && <span className="text-xs text-muted">{hint}</span>}
+        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </div>
       {children}
-      {error && <p className="mt-1.5 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
     </div>
   );
 }
 
+// shadcn Input look, for native <input>, <textarea> and <select> elements.
 export const inputClass =
-  "slot w-full px-4 py-3 text-sm text-fg placeholder:text-muted/60 focus:outline-none focus:shadow-[inset_0_0_0_2px_var(--brand)]";
+  "w-full min-w-0 rounded-lg border border-input bg-input/30 px-3 py-2 text-sm text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:opacity-50";
+
+// One pill or segment. Selected uses the primary colour.
+const choice =
+  "inline-flex cursor-pointer items-center justify-center rounded-lg border text-sm font-medium transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 " +
+  "border-input bg-input/30 text-foreground/85 hover:bg-secondary " +
+  "aria-checked:border-transparent aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:hover:bg-primary/85 " +
+  "aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/85";
 
 // Pick exactly one option, shown as equal-width buttons.
 export function Segmented({
@@ -63,7 +71,7 @@ export function Segmented({
             aria-checked={on}
             disabled={disabled}
             onClick={() => onChange(o.value)}
-            className="chip justify-center px-3 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+            className={`${choice} h-9 px-3`}
           >
             {o.label}
           </button>
@@ -104,7 +112,7 @@ export function Chips({
             type="button"
             aria-pressed={on}
             onClick={() => toggle(o.value)}
-            className="chip px-4 py-1.5 text-sm"
+            className={`${choice} h-8 rounded-full px-3.5`}
           >
             {o.label}
           </button>
@@ -131,7 +139,7 @@ export function Toggle({
     <label className="flex cursor-pointer items-center justify-between gap-6">
       <span>
         <span className="block text-[15px] font-medium">{title}</span>
-        <span className="block text-xs text-muted">{description}</span>
+        <span className="block text-xs text-muted-foreground">{description}</span>
       </span>
       <input
         type="checkbox"
@@ -142,7 +150,7 @@ export function Toggle({
       />
       <span
         aria-hidden
-        className="notch relative h-6 w-11 shrink-0 bg-line transition peer-checked:bg-brand peer-focus-visible:shadow-[inset_0_0_0_2px_var(--fg)] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:bg-white after:transition-transform peer-checked:after:translate-x-5"
+        className="relative h-6 w-11 shrink-0 rounded-full bg-input transition peer-checked:bg-primary peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"
       />
     </label>
   );
@@ -150,6 +158,8 @@ export function Toggle({
 
 export function ErrorBanner({ children }: { children: React.ReactNode }) {
   return (
-    <p className="notch bg-red-400/10 px-3 py-2 text-sm text-red-300">{children}</p>
+    <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      {children}
+    </p>
   );
 }
