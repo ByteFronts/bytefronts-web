@@ -11,7 +11,9 @@ import { notifyOwner } from "./notify";
 const GENERIC = "Something went wrong. Please try again.";
 
 // RPCs raise the bare message text (`not_pending`, `reason_required`, ...).
-async function call(name: string, args: Record<string, unknown>): Promise<FormState> {
+// `publicList`: the action changes what the public /servers page shows (hide/unhide a server,
+// suspend/reactivate an owner), so that cached page must be rebuilt too.
+async function call(name: string, args: Record<string, unknown>, opts: { publicList?: boolean } = {}): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc(name, args);
   if (error) {
@@ -23,6 +25,10 @@ async function call(name: string, args: Record<string, unknown>): Promise<FormSt
     return { error: GENERIC };
   }
   revalidatePath("/admin", "layout");
+  if (opts.publicList) {
+    revalidatePath("/servers");
+    revalidatePath("/dashboard");
+  }
   return { ok: true };
 }
 
@@ -58,13 +64,13 @@ export async function rejectApplication(_prev: FormState, fd: FormData): Promise
 export async function setServerHidden(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
   const hidden = str(fd, "hidden") === "true";
-  if (!hidden) return call("set_server_hidden", { server_id: str(fd, "id"), hidden, reason: null });
+  if (!hidden) return call("set_server_hidden", { server_id: str(fd, "id"), hidden, reason: null }, { publicList: true });
   const r = reason(fd);
   if (!("value" in r)) return r.state;
   const id = str(fd, "id");
   const supabase = await createClient();
   const { data: server } = await supabase.from("servers").select("owner_id").eq("id", id).maybeSingle();
-  const res = await call("set_server_hidden", { server_id: id, hidden, reason: r.value });
+  const res = await call("set_server_hidden", { server_id: id, hidden, reason: r.value }, { publicList: true });
   if (res.ok && server) await notifyOwner(server.owner_id, "removed", r.value);
   return res;
 }
@@ -74,7 +80,7 @@ export async function setOwnerStatus(_prev: FormState, fd: FormData): Promise<Fo
   const status = z.enum(["active", "suspended"]).safeParse(str(fd, "status"));
   if (!status.success) return { error: GENERIC };
   const target = str(fd, "user_id");
-  const res = await call("set_owner_status", { target, status: status.data });
+  const res = await call("set_owner_status", { target, status: status.data }, { publicList: true });
   if (res.ok) await notifyOwner(target, status.data === "suspended" ? "suspended" : "reactivated");
   return res;
 }
