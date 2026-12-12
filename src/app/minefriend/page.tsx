@@ -4,7 +4,11 @@ import MatchShowcase from "@/components/MatchShowcase";
 import PixelScene from "@/components/PixelScene";
 import ScrollUi from "@/components/ScrollUi";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { siteConfig } from "@/lib/config";
+import { cn } from "@/lib/utils";
 
 const kinds = [
   {
@@ -36,6 +40,8 @@ export const metadata: Metadata = {
 };
 
 const h2 = "font-display text-3xl font-bold tracking-tight sm:text-4xl";
+const cta = cn(buttonVariants({ size: "lg" }), "h-10 px-4");
+const ctaSecondary = cn(buttonVariants({ variant: "secondary", size: "lg" }), "h-10 px-4");
 
 export default function MineFriend() {
   return (
@@ -46,19 +52,21 @@ export default function MineFriend() {
       <main className="flex-1">
         <section className="relative">
           <PixelScene />
+          {/* On phones the sun and clouds sit behind the headline, so dim the scene there. */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-b from-bg/80 via-bg/50 to-transparent md:hidden" />
           <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pb-24 pt-14 md:grid-cols-[1.1fr_1fr] md:pt-20">
             <div>
-              <h1 className="anim-hero font-display text-[clamp(3.5rem,10vw,7rem)] font-bold leading-none tracking-[-0.04em] [text-shadow:0.06em_0.06em_0_var(--brand-deep)]">
+              <h1 className="anim-hero font-display text-[clamp(3.5rem,10vw,7rem)] font-bold leading-none tracking-[-0.04em]">
                 MineFriend
               </h1>
               <p className="anim-hero mt-6 max-w-md text-lg leading-relaxed text-fg/80" style={{ animationDelay: "0.1s" }}>
                 Find Minecraft friends and servers that play the way you do. Matching happens right inside Discord.
               </p>
               <div className="anim-hero mt-8 flex flex-wrap gap-3" style={{ animationDelay: "0.2s" }}>
-                <Link href="/register" data-scene-trigger className="btn btn-brand">
+                <Link href="/register" data-scene-trigger className={cta}>
                   Try MineFriend with Discord
                 </Link>
-                <a href="#how" className="btn">
+                <a href="#how" className={ctaSecondary}>
                   See how it works
                 </a>
               </div>
@@ -76,15 +84,23 @@ export default function MineFriend() {
             <h2 className={h2}>Two kinds of matches</h2>
             <div className="mt-10 grid gap-4 md:grid-cols-2">
               {kinds.map((k) => (
-                <article key={k.title} className="panel p-8 pb-9">
-                  <h3 className="font-display text-2xl font-bold">{k.title}</h3>
-                  <p className="mt-3 leading-relaxed text-muted">{k.body}</p>
-                  <ul className="mt-6 flex flex-wrap gap-2">
-                    {k.tags.map((t) => (
-                      <li key={t} className="chip">{t}</li>
-                    ))}
-                  </ul>
-                </article>
+                <Card key={k.title} className="gap-6 bg-surface py-7 [--card-spacing:--spacing(7)]">
+                  <CardHeader>
+                    <CardTitle className="font-display text-2xl font-bold">
+                      <h3>{k.title}</h3>
+                    </CardTitle>
+                    <CardDescription className="mt-2 text-base leading-relaxed">{k.body}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="flex flex-wrap gap-2">
+                      {k.tags.map((t) => (
+                        <li key={t}>
+                          <Badge variant="secondary">{t}</Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </div>
@@ -94,14 +110,11 @@ export default function MineFriend() {
           <div className="mx-auto w-full max-w-6xl px-6">
             <h2 className={h2}>Three steps to your squad</h2>
             <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
-              {/* The track joining the steps: a dashed pixel line behind the numbers. */}
-              <span
-                aria-hidden
-                className="absolute left-5 top-5 hidden h-1 w-[calc(100%-2.5rem)] bg-[repeating-linear-gradient(90deg,var(--line)_0_8px,transparent_8px_16px)] md:block"
-              />
+              {/* The line joining the steps, behind the numbers. */}
+              <span aria-hidden className="absolute left-5 top-5 hidden h-px w-[calc(100%-2.5rem)] bg-border md:block" />
               {steps.map((s, i) => (
                 <li key={s.title} className="relative">
-                  <span className="notch flex h-10 w-10 items-center justify-center bg-brand font-display font-bold text-brand-ink shadow-[inset_0_-4px_0_var(--brand-deep)]">
+                  <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground ring-4 ring-bg">
                     {i + 1}
                   </span>
                   <h3 className="mt-5 font-display text-lg font-semibold">{s.title}</h3>
@@ -121,10 +134,10 @@ export default function MineFriend() {
               Log in with Discord, share how you play, and get matched with friends and servers in minutes.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register" className="btn btn-brand">
+              <Link href="/register" className={cta}>
                 Try MineFriend with Discord
               </Link>
-              <a href={siteConfig.discordInvite} className="btn">
+              <a href={siteConfig.discordInvite} className={ctaSecondary}>
                 Join the community
               </a>
             </div>

@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import RegisterShell from "@/app/register/RegisterShell";
 import ApplyForm from "../ApplyForm";
 
-export const metadata: Metadata = { title: `Apply · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Apply" };
 
 const applyCopy = {
   eyebrow: "Servers",

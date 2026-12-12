@@ -3,13 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import RegisterShell from "@/app/register/RegisterShell";
 import { updateServer } from "../../actions";
 import ServerForm from "../../ServerForm";
 
-export const metadata: Metadata = { title: `Edit server · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Edit server" };
 
 const copy = {
   eyebrow: "Servers",
