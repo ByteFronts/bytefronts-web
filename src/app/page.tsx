@@ -6,7 +6,7 @@ import Spotlight from "@/components/Spotlight";
 import { siteConfig } from "@/lib/config";
 
 const team = [
-  { name: "sw1ft_z", role: "Founder & Developer", bio: "Don't be afraid to make a difference." },
+  { name: "sw1ft_z", role: "Founder & Developer", bio: "Don't be afraid to make a difference.", href: "/portfolio" },
   { name: "adx0.ry", role: "Software Engineer", bio: "La peace" },
 ];
 
@@ -90,7 +90,7 @@ export default function Home() {
 
             <div className="flex flex-col gap-2 border-t border-dashed border-line px-6 py-6 sm:flex-row sm:items-center sm:justify-between md:px-12">
               <h3 className="text-lg font-medium">Next project</h3>
-              <p className="text-sm text-muted">In development. More tools that make Minecraft more social.</p>
+              <p className="text-sm text-muted">In development. A website for a film studio.</p>
             </div>
           </section>
 
@@ -115,6 +115,11 @@ export default function Home() {
                   <h3 className="mt-6 text-lg font-medium">{m.name}</h3>
                   <p className="text-sm text-muted">{m.role}</p>
                   <p className="mt-4 text-sm leading-relaxed text-fg/80">{m.bio}</p>
+                  {m.href && (
+                    <Link href={m.href} className="nav-link mt-4 inline-block text-sm">
+                      View portfolio →
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
