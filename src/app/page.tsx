@@ -6,7 +6,7 @@ import Spotlight from "@/components/Spotlight";
 import { siteConfig } from "@/lib/config";
 
 const team = [
-  { name: "sw1ft_z", role: "Founder & Developer", bio: "Don't be afraid to make a difference.", href: "/portfolio" },
+  { name: "sw1ft_z", role: "Founder & Developer", bio: "Don't be afraid to make a difference.", href: "/portfolio/sw1ft_z" },
   { name: "adx0.ry", role: "Software Engineer", bio: "La peace" },
 ];
 
