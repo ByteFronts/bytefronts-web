@@ -15,6 +15,17 @@ export function ContentSkeleton() {
   );
 }
 
+// Rows of cards: for admin lists that load below their own page title.
+export function ListSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="space-y-3" aria-busy="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
+      ))}
+    </div>
+  );
+}
+
 // Whole shell (sidebar + content): used on a first load, before the signed-in user is known.
 export default function DashSkeleton() {
   return (

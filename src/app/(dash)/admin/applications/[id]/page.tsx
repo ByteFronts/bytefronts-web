@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/app/dashboard/DashSkeleton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -86,7 +87,7 @@ export default function ApplicationPage(props: PageProps<"/admin/applications/[i
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold">Application</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<ListSkeleton />}>
         <Detail params={props.params} />
       </Suspense>
     </div>
