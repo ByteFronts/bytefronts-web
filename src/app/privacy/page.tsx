@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { siteConfig } from "@/lib/config";
 
-export const metadata: Metadata = { title: `Privacy · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Privacy" };
 
 export default function Privacy() {
   return (

@@ -3,13 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
 import { updateServer } from "@/app/dashboard/servers/actions";
 import ServerForm from "@/app/dashboard/servers/ServerForm";
 
-export const metadata: Metadata = { title: `Edit server · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Edit server" };
 
 async function EditServerContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

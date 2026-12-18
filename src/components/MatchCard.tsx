@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { useCountUp } from "./useCountUp";
+
+const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Tag = { text: string; active?: boolean };
 
@@ -42,14 +47,15 @@ export default function MatchCard({
 
   return (
     <div className="anim-swap">
-      <p className="mb-2 text-xs text-muted">{label}</p>
-      <div
-        className="panel p-4 pb-5"
+      <p className="mb-2 text-xs text-muted-foreground">{label}</p>
+      <Card
+        className="gap-0 bg-surface p-4"
         style={{
           transform: `perspective(800px) rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)`,
           transition: "transform 0.15s ease-out",
         }}
         onPointerMove={(e) => {
+          if (reducedMotion()) return;
           const r = e.currentTarget.getBoundingClientRect();
           setTilt({
             x: ((e.clientX - r.left) / r.width - 0.5) * 8,
@@ -61,19 +67,15 @@ export default function MatchCard({
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className={`notch h-9 w-9 shrink-0 ${avatar === "brand" ? "bg-brand" : "bg-discord"}`}
+            className={`h-9 w-9 shrink-0 rounded-full ${avatar === "brand" ? "bg-primary" : "bg-discord"}`}
           />
           <div className="min-w-0 flex-1">
             <p className="truncate font-display font-semibold">{name}</p>
-            <p className="truncate text-xs text-muted">{subtitle}</p>
+            <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
           </div>
-          <span
-            key={bump}
-            className="anim-pop slot px-2 py-1 text-xs font-medium tabular-nums text-brand"
-            aria-live="polite"
-          >
+          <Badge key={bump} variant="secondary" className="anim-pop tabular-nums text-primary" aria-live="polite">
             {score}% match
-          </span>
+          </Badge>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {tags.map((t, i) => {
@@ -85,20 +87,24 @@ export default function MatchCard({
                 aria-pressed={on}
                 style={{ animationDelay: `${150 + i * 90}ms` }}
                 onClick={() => toggle(t.text)}
-                className="anim-tag-in chip"
+                className={`anim-tag-in inline-flex h-6 cursor-pointer items-center rounded-full border px-2.5 text-xs font-medium transition-colors ${
+                  on
+                    ? "border-transparent bg-primary text-primary-foreground hover:bg-primary/85"
+                    : "border-border bg-transparent text-foreground/80 hover:bg-secondary"
+                }`}
               >
                 {t.text}
               </button>
             );
           })}
         </div>
-        <div className="slot mt-4 h-2.5 p-0.5">
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-secondary">
           <div
-            className="h-full bg-brand bg-[repeating-linear-gradient(90deg,transparent_0_10px,var(--bg)_10px_12px)] transition-[width] duration-500 ease-out"
+            className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
             style={{ width: `${score}%` }}
           />
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

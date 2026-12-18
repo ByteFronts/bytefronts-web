@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import type { ServerInput } from "@/lib/servers";
 import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
 import { createServer } from "@/app/dashboard/servers/actions";
 import ServerForm from "@/app/dashboard/servers/ServerForm";
 
-export const metadata: Metadata = { title: `Add server · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Add server" };
 
 async function NewServerContent() {
   const viewer = await getViewer();
