@@ -4,11 +4,11 @@ import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import RegisterShell from "@/app/register/RegisterShell";
-import DashShell from "./DashShell";
-import AdminView from "./views/AdminView";
-import ApplicantView from "./views/ApplicantView";
-import LoggedOutView from "./views/LoggedOutView";
-import OwnerView from "./views/OwnerView";
+import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
+import AdminView from "@/app/dashboard/views/AdminView";
+import ApplicantView from "@/app/dashboard/views/ApplicantView";
+import LoggedOutView from "@/app/dashboard/views/LoggedOutView";
+import OwnerView from "@/app/dashboard/views/OwnerView";
 
 export const metadata: Metadata = { title: `Dashboard · ${siteConfig.name}` };
 
@@ -22,7 +22,7 @@ const dashboardCopy = {
 async function DashboardContent({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
 
-  // Logged-out and unconfigured keep the sign-in page; logged-in users get the dashboard shell.
+  // Logged-out and unconfigured keep the sign-in page; logged-in users get the dashboard (the shell comes from the layout).
   if (!isSupabaseConfigured()) {
     return (
       <RegisterShell copy={dashboardCopy} backToMineFriend>
@@ -44,22 +44,18 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ erro
     );
   }
 
-  return (
-    <DashShell viewer={viewer}>
-      {viewer.role === "admin" ? (
-        <AdminView />
-      ) : viewer.role === "owner" ? (
-        <OwnerView userId={viewer.user.id} suspended={viewer.ownerStatus === "suspended"} />
-      ) : (
-        <ApplicantView />
-      )}
-    </DashShell>
+  return viewer.role === "admin" ? (
+    <AdminView />
+  ) : viewer.role === "owner" ? (
+    <OwnerView userId={viewer.user.id} suspended={viewer.ownerStatus === "suspended"} />
+  ) : (
+    <ApplicantView />
   );
 }
 
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
-    <Suspense fallback={<p className="p-10 text-center text-muted">Loading…</p>}>
+    <Suspense fallback={<ContentSkeleton />}>
       <DashboardContent searchParams={props.searchParams} />
     </Suspense>
   );

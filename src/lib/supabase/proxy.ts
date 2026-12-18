@@ -29,6 +29,9 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  // getClaims() verifies the JWT locally (no Auth-server round-trip) and still refreshes
+  // the session when the token is near expiry. getUser() here cost a network call on every
+  // navigation and prefetch.
+  await supabase.auth.getClaims();
   return response;
 }

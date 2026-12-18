@@ -4,17 +4,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
-import RegisterShell from "@/app/register/RegisterShell";
-import ApplyForm from "../ApplyForm";
+import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
+import ApplyForm from "@/app/dashboard/ApplyForm";
 
 export const metadata: Metadata = { title: `Apply · ${siteConfig.name}` };
-
-const applyCopy = {
-  eyebrow: "Servers",
-  title: ["Get your server", "found."],
-  blurb: "Tell us about your server. Once you're approved, you can add and manage it from your dashboard.",
-  bullets: ["We review every application", "Free to list", "Takes about two minutes"],
-};
 
 async function ApplyContent() {
   const viewer = await getViewer();
@@ -34,10 +27,10 @@ async function ApplyContent() {
 
 export default function ApplyPage() {
   return (
-    <RegisterShell copy={applyCopy}>
-      <Suspense fallback={<p className="text-center text-muted">Loading…</p>}>
+    <div className="site-tokens max-w-xl">
+      <Suspense fallback={<ContentSkeleton />}>
         <ApplyContent />
       </Suspense>
-    </RegisterShell>
+    </div>
   );
 }

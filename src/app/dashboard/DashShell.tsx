@@ -1,13 +1,14 @@
 import NavLink from "./NavLink";
 import { ArrowLeft, ChevronDown, Inbox, LayoutDashboard, ScrollText, Server, Shield, User, Users } from "lucide-react";
 import LogoutButton from "./LogoutButton";
+import { AdminMenu, ShellMain, SidebarFrame } from "./DashClient";
 import Avatar from "@/components/Avatar";
 import { getDiscordIdentity } from "@/lib/profile";
 import Logo from "@/components/Logo";
 import type { Viewer } from "@/lib/roles";
 
 const linkClass =
-  "flex items-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-[0.97] active:bg-muted/70";
+  "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-base whitespace-nowrap md:min-h-0 md:gap-2 md:text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-[0.97] active:bg-muted/70";
 
 const admin = [
   { href: "/admin", label: "Overview", Icon: Shield },
@@ -25,17 +26,7 @@ const main = [
 const back = [{ href: "/minefriend", label: "MineFriend", Icon: ArrowLeft }];
 
 // Sidebar on desktop, a scrolling link row on mobile. `dash dark` scopes the shadcn theme to this subtree.
-export default function DashShell({
-  viewer,
-  wide = false,
-  adminOpen = false,
-  children,
-}: {
-  viewer: Viewer;
-  wide?: boolean;
-  adminOpen?: boolean;
-  children: React.ReactNode;
-}) {
+export default function DashShell({ viewer, children }: { viewer: Viewer; children: React.ReactNode }) {
   const navLinks = (links: typeof admin) =>
     links.map(({ href, label, Icon }) => (
       <NavLink key={href} href={href} className={linkClass}>
@@ -46,25 +37,26 @@ export default function DashShell({
 
   return (
     <div className="dash dark flex flex-1 flex-col bg-background text-foreground md:flex-row">
-      <aside className="sticky top-0 z-10 flex shrink-0 flex-col gap-4 border-b bg-card p-4 md:h-dvh md:w-60 md:overflow-y-auto md:border-r md:border-b-0">
-        <Logo />
-        <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto md:flex-col md:gap-4 md:overflow-visible">
-          <div className="flex gap-1 md:flex-col">{navLinks(main)}</div>
+      <SidebarFrame logo={<Logo />}>
+        <nav aria-label="Dashboard" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">{navLinks(main)}</div>
           {viewer.role === "admin" && (
-            // Native <details>: toggles without client JS. Admin pages open it since they share the layout.
-            <details open={adminOpen} className="nav-drop group flex gap-1 md:flex-col">
-              <summary className={`${linkClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-                <Shield className="size-4" aria-hidden />
-                Admin
-                <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <div className="flex gap-1 md:mt-1 md:ml-3 md:flex-col md:border-l md:pl-2">{navLinks(admin)}</div>
-            </details>
+            <AdminMenu
+              summary={
+                <summary className={`${linkClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                  <Shield className="size-4" aria-hidden />
+                  Admin
+                  <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+              }
+            >
+              <div className="mt-1 ml-3 flex flex-col gap-1 border-l pl-2">{navLinks(admin)}</div>
+            </AdminMenu>
           )}
-          <div className="flex gap-1 md:flex-col">{navLinks(back)}</div>
+          <div className="flex flex-col gap-1">{navLinks(back)}</div>
         </nav>
-        <div className="flex items-center gap-1 md:mt-auto md:flex-col md:items-stretch">
-          <div className="hidden items-center gap-2 px-3 md:flex">
+        <div className="flex flex-col gap-1 border-t pt-3 md:mt-auto md:border-0 md:pt-0">
+          <div className="flex items-center gap-2 px-3 py-1">
             <Avatar
               source="discord"
               discordUrl={getDiscordIdentity(viewer.user).avatarUrl}
@@ -75,10 +67,8 @@ export default function DashShell({
           </div>
           <LogoutButton className={`${linkClass} w-full cursor-pointer`} />
         </div>
-      </aside>
-      <main className="flex-1 p-5 md:p-10">
-        <div className={`mx-auto ${wide ? "max-w-6xl" : "max-w-3xl"}`}>{children}</div>
-      </main>
+      </SidebarFrame>
+      <ShellMain>{children}</ShellMain>
     </div>
   );
 }
