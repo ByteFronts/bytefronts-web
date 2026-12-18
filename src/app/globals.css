@@ -102,14 +102,15 @@ body {
 }
 
 /*
- * shadcn theme for the dashboard only. The site uses --muted as a text colour and --card as
- * a panel colour; here they follow shadcn (muted = quiet background, muted-foreground = text),
- * so inside .dash use text-muted-foreground, never text-muted.
+ * shadcn theme. The tokens are global so shadcn components (Button, Card, Badge, Input) work on
+ * the MineFriend pages too. The one clash is --muted: the site uses it as a text colour, shadcn as
+ * a quiet background. Outside .dash it stays the text colour, so outside .dash don't use
+ * bg-muted (or the outline/ghost Button variants, which hover to bg-muted); use bg-secondary.
+ * Inside .dash it follows shadcn, so there use text-muted-foreground, never text-muted.
  */
-.dash {
+:root {
   --background: #0b0f14;
   --foreground: #f2f5f7;
-  --card: #10151b;
   --card-foreground: #f2f5f7;
   --popover: #131921;
   --popover-foreground: #f2f5f7;
@@ -117,7 +118,6 @@ body {
   --primary-foreground: #07210d;
   --secondary: #1a222c;
   --secondary-foreground: #f2f5f7;
-  --muted: #1a222c;
   --muted-foreground: #9aa6b2;
   --accent: #1a222c;
   --accent-foreground: #f2f5f7;
@@ -125,6 +125,9 @@ body {
   --border: #222b36;
   --input: #2c3745;
   --ring: #5bd66a;
+}
+.dash {
+  --muted: #1a222c;
 }
 /* Site components embedded in .dash (the profile editor) still use text-muted as a text colour. */
 .dash .site-tokens {
@@ -140,6 +143,9 @@ body {
 
 /* Black-and-white pages (ByteFronts home, legal): re-point the brand tokens for the subtree. */
 .mono {
+  --ring: #f2f5f7; /* focus rings and shadcn's primary stay black-and-white */
+  --primary: #f2f5f7;
+  --primary-foreground: #0b0f14;
   --brand: #f2f5f7;
   --brand-deep: #9aa6b2;
   --brand-ink: #0b0f14;
@@ -428,24 +434,6 @@ a.bp-callout:hover {
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-/* Header nav links hide while scrolling down and come back on scroll up (NavHideOnScroll.tsx). */
-.header-collapse {
-  max-height: 3rem;
-  overflow: clip;
-  overflow-clip-margin: 8px;
-  transition:
-    max-height 0.3s var(--ease-out-expo),
-    opacity 0.2s var(--ease-out-expo),
-    padding 0.3s var(--ease-out-expo),
-    visibility 0.3s;
-}
-[data-nav-hidden] .header-collapse {
-  max-height: 0;
-  opacity: 0;
-  visibility: hidden;
-  padding-bottom: 0;
-}
-
 /* Nav links: a 2px bar under the current page and on hover. */
 .nav-link {
   position: relative;
@@ -521,6 +509,12 @@ a.bp-callout:hover {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+  }
+  /* With the draw animation off, show the finished tick instead of an empty stroke. */
+  .anim-draw-circle,
+  .anim-draw-check,
+  .draw-check path {
+    stroke-dashoffset: 0;
   }
 }
 

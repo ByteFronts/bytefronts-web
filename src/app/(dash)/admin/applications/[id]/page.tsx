@@ -1,15 +1,15 @@
+import { ListSkeleton } from "@/app/dashboard/DashSkeleton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { isDiscordInvite } from "@/lib/servers";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ApproveForm, RejectForm } from "./ReviewForms";
 
-export const metadata: Metadata = { title: `Application · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Application · Admin" };
 
 async function Detail({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -86,7 +86,7 @@ export default function ApplicationPage(props: PageProps<"/admin/applications/[i
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold">Application</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<ListSkeleton />}>
         <Detail params={props.params} />
       </Suspense>
     </div>

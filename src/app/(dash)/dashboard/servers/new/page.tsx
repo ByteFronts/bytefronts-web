@@ -2,21 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import type { ServerInput } from "@/lib/servers";
-import RegisterShell from "@/app/register/RegisterShell";
-import { createServer } from "../actions";
-import ServerForm from "../ServerForm";
+import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
+import { createServer } from "@/app/dashboard/servers/actions";
+import ServerForm from "@/app/dashboard/servers/ServerForm";
 
-export const metadata: Metadata = { title: `Add server · ${siteConfig.name}` };
-
-const copy = {
-  eyebrow: "Servers",
-  title: ["Get your server", "found."],
-  blurb: "Add your Minecraft server. It's listed for players as soon as you save it.",
-  bullets: ["Listed right away", "Edit or remove it any time", "Free to list"],
-};
+export const metadata: Metadata = { title: "Add server" };
 
 async function NewServerContent() {
   const viewer = await getViewer();
@@ -55,10 +47,10 @@ async function NewServerContent() {
 
 export default function NewServerPage() {
   return (
-    <RegisterShell copy={copy}>
-      <Suspense fallback={<p className="text-center text-muted">Loading…</p>}>
+    <div className="site-tokens max-w-xl">
+      <Suspense fallback={<ContentSkeleton />}>
         <NewServerContent />
       </Suspense>
-    </RegisterShell>
+    </div>
   );
 }

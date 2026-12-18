@@ -224,7 +224,7 @@ export default function ProfileEditor({
                       aria-checked={on}
                       aria-label={c.label}
                       onClick={() => set({ banner_color: c.value })}
-                      className={`notch h-8 w-8 transition hover:scale-110 ${on ? "shadow-[inset_0_0_0_3px_var(--fg)]" : ""}`}
+                      className={`notch h-8 w-8 pointer-coarse:h-10 pointer-coarse:w-10 transition hover:scale-110 ${on ? "shadow-[inset_0_0_0_3px_var(--fg)]" : ""}`}
                       style={{ background: c.hex }}
                     />
                   );
@@ -374,12 +374,17 @@ export default function ProfileEditor({
           <p className={cardSub}>Signed in with Discord. Matching happens in {siteConfig.name}&apos;s Discord server.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <form action={deleteAction}>
-              <button className="text-sm text-red-400 underline transition hover:text-red-300">
-                Delete my profile
+              <button
+                onClick={(e) => {
+                  if (!confirm("Permanently delete your account and everything linked to it? This can't be undone.")) e.preventDefault();
+                }}
+                className="py-1 text-sm text-red-400 underline transition hover:text-red-300 pointer-coarse:py-3"
+              >
+                Delete my account
               </button>
             </form>
           </div>
-          <p className="mt-3 text-xs text-muted">Deleting removes your profile and logs you out. This can&apos;t be undone.</p>
+          <p className="mt-3 text-xs text-muted">Deleting permanently removes your profile, login, and any server applications and listings you have. This can&apos;t be undone.</p>
         </section>
       </div>
 

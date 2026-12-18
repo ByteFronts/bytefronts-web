@@ -59,7 +59,7 @@ export default function MatchShowcase() {
           tags={s.tags.map((text, i) => ({ text, active: i === 0 }))}
         />
       </div>
-      <div className="mt-5 flex justify-center gap-2" role="tablist" aria-label="Example matches">
+      <div className="mt-3 flex justify-center" role="tablist" aria-label="Example matches">
         {friends.map((_, i) => (
           <button
             key={i}
@@ -68,10 +68,16 @@ export default function MatchShowcase() {
             aria-selected={i === index}
             aria-label={`Example ${i + 1}`}
             onClick={() => setIndex(i)}
-            className={`h-2 transition-all duration-300 ${
-              i === index ? "w-6 bg-brand" : "w-2 bg-line hover:bg-muted"
-            }`}
-          />
+            className="group flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
+          >
+            {/* A 44px tap target around a small dot. The current dot is wider. */}
+            <span
+              aria-hidden
+              className={`block h-2 rounded-full transition-all duration-300 ${
+                i === index ? "w-6 bg-primary" : "w-2 bg-input group-hover:bg-muted-foreground"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

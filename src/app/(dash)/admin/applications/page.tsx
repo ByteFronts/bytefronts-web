@@ -1,13 +1,13 @@
+import { ListSkeleton } from "@/app/dashboard/DashSkeleton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
-export const metadata: Metadata = { title: `Applications · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Applications · Admin" };
 
 const STATUSES = ["pending", "approved", "rejected"] as const;
 type Status = (typeof STATUSES)[number];
@@ -73,7 +73,7 @@ export default function ApplicationsPage(props: PageProps<"/admin/applications">
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold">Applications</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<ListSkeleton />}>
         <List searchParams={props.searchParams} />
       </Suspense>
     </div>

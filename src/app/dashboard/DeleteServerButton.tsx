@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { deleteServer } from "./servers/actions";
-import { FormError } from "@/app/admin/AdminForms";
+import { FormError } from "@/app/(dash)/admin/AdminForms";
 import type { FormState } from "@/app/register/actions";
 import {
   AlertDialog,
@@ -20,7 +20,7 @@ export default function DeleteServerButton({ id, name }: { id: string; name: str
   const [state, action, pending] = useActionState<FormState, FormData>(deleteServer, {});
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>Delete</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" size="lg" className="flex-1 sm:flex-none" />}>Delete</AlertDialogTrigger>
       {/* The dialog is portaled to <body>, outside the dashboard wrapper, so it carries the theme itself. */}
       <AlertDialogContent className="dash dark">
         <AlertDialogHeader>

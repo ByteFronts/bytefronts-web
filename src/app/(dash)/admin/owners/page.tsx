@@ -1,13 +1,13 @@
+import { ListSkeleton } from "@/app/dashboard/DashSkeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { OwnerStatusForm } from "../AdminForms";
 
-export const metadata: Metadata = { title: `Owners · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Owners · Admin" };
 
 async function List() {
   await requireAdmin();
@@ -52,7 +52,7 @@ export default function OwnersPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold">Owners</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<ListSkeleton />}>
         <List />
       </Suspense>
     </div>

@@ -13,7 +13,6 @@ const team = [
 const links = [
   { href: "#work", label: "Our work" },
   { href: "#team", label: "Team" },
-  { href: "#contact", label: "Contact" },
 ];
 
 const h2 = "font-medium text-4xl leading-none tracking-[-0.025em] sm:text-5xl";
@@ -23,7 +22,7 @@ const h2 = "font-medium text-4xl leading-none tracking-[-0.025em] sm:text-5xl";
 export default function Home() {
   return (
     <div className="mono contents">
-      <SiteHeader mono links={links} cta={{ href: "/contact", label: "Contact us" }} collapse />
+      <SiteHeader mono links={links} cta={{ href: "/contact", label: "Contact us" }} />
 
       <main className="bp-dots flex-1 px-3 sm:px-6">
         <div className="bp-frame mx-auto w-full max-w-6xl">

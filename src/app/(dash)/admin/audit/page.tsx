@@ -1,13 +1,13 @@
+import { ListSkeleton } from "@/app/dashboard/DashSkeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/roles";
-import { siteConfig } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { AuditForm } from "../AdminForms";
 
-export const metadata: Metadata = { title: `Audit · Admin · ${siteConfig.name}` };
+export const metadata: Metadata = { title: "Audit · Admin" };
 
 async function Log() {
   await requireAdmin();
@@ -49,7 +49,7 @@ async function Log() {
                     name="ids"
                     value={r.id}
                     aria-label="Select for review"
-                    className="mt-1 size-4 accent-primary"
+                    className="mt-1 size-4 shrink-0 accent-primary pointer-coarse:size-6"
                   />
                 ) : (
                   <span className="w-4" aria-hidden />
@@ -88,7 +88,7 @@ export default function AuditPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-bold">Audit</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<ListSkeleton />}>
         <Log />
       </Suspense>
     </div>
