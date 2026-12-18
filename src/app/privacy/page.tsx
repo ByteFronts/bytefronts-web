@@ -159,9 +159,11 @@ export default function Privacy() {
           <li>Audit records: as long as needed to handle abuse and disputes.</li>
         </ul>
         <p className="mt-2">
-          Deleting your profile from your profile settings removes your profile details and logs you out. Your login record
-          with Supabase (your Discord ID, name and avatar link) and any server applications or listings you made are
-          separate. To have those removed as well, email us and we will do it.
+          &quot;Delete my account&quot; in your profile settings permanently removes your profile, your login record
+          with Supabase (Discord ID, name and avatar link), any server applications and listings you made, and the staff
+          records linked to them. Copies in our backups are overwritten as backups expire. We cannot remove a server
+          announcement already posted in our Discord server or anything you shared with other people. Staff accounts
+          are removed by contacting us.
         </p>
       </section>
 

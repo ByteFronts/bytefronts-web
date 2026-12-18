@@ -52,6 +52,13 @@ Recommended: host on Vercel and keep Cloudflare as your DNS.
 5. The Discord developer portal needs no change: its redirect URL is still the Supabase callback
    (`https://YOUR-PROJECT.supabase.co/auth/v1/callback`).
 
+### Account deletion needs the service role key
+
+"Delete my account" removes the user's login, which only Supabase's service role key can do. Set
+`SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API) as a **server-only** variable in `.env.local` and in
+Vercel. It has no `NEXT_PUBLIC_` prefix, so it is never sent to the browser. Without it the button shows an
+error and deletes nothing.
+
 ## 5. The Discord bot (next step)
 
 The bot should use Supabase's **service role key** (server-side only, never in this website or in git)

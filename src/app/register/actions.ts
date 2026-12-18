@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, isAdminClientConfigured } from "@/lib/supabase/admin";
 import {
   AVATAR_SOURCES,
   BANNER_COLORS,
@@ -167,12 +168,51 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   return { ok: true };
 }
 
+// Deletes the whole account: login, profile, server application, listed servers, role and the staff
+// records tied to them. The login delete cascades to every table that references auth.users.
 export async function deleteRegistration() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user) await supabase.from("registrations").delete().eq("user_id", user.id);
-  await supabase.auth.signOut();
+  if (!user) redirect("/register");
+
+  const fail = (): never => redirect("/profile?delete_error=1");
+  if (!isAdminClientConfigured()) {
+    console.error("[delete-account] SUPABASE_SERVICE_ROLE_KEY is not set");
+    fail();
+  }
+
+  const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
+  // Don't let the last admin lock everyone out by accident; staff are removed by hand.
+  if (role?.role === "admin") fail();
+
+  const admin = createAdminClient();
+  const { data: servers } = await admin.from("servers").select("id, address").eq("owner_id", user.id);
+  const ids = (servers ?? []).map((s) => s.id);
+  const addresses = (servers ?? []).map((s) => s.address);
+
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) {
+    console.error("[delete-account] deleteUser failed:", error.message);
+    fail();
+  }
+
+  // The cascade has run; now remove what hangs off it without a foreign key. Best effort:
+  // the account is already gone, so a failure here is logged and doesn't block the user.
+  const results = await Promise.all([
+    admin.from("audit_log").delete().eq("actor_id", user.id),
+    admin.from("audit_log").delete().eq("field", "user_id").eq("new_value", user.id),
+    ...(ids.length ? [admin.from("audit_log").delete().in("server_id", ids)] : []),
+    ...(addresses.length
+      ? [
+          admin.from("audit_log").delete().eq("action", "server_delete").in("old_value", addresses),
+          admin.from("announced_addresses").delete().in("address", addresses),
+        ]
+      : []),
+  ]);
+  for (const r of results) if (r.error) console.error("[delete-account] cleanup failed:", r.error.message);
+
+  await supabase.auth.signOut().catch(() => {});
   redirect("/register?deleted=1");
 }

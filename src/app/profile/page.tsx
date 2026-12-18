@@ -11,7 +11,8 @@ import ProfileEditor from "./ProfileEditor";
 
 export const metadata: Metadata = { title: `Profile · ${siteConfig.name}` };
 
-async function ProfileContent() {
+async function ProfileContent({ searchParams }: { searchParams: Promise<{ delete_error?: string }> }) {
+  const { delete_error } = await searchParams;
   if (!isSupabaseConfigured()) redirect("/register");
 
   const supabase = await createClient();
@@ -46,16 +47,22 @@ async function ProfileContent() {
   return (
     <DashShell viewer={viewer} wide>
       <div className="site-tokens">
+        {delete_error && (
+          <p className="notch mb-4 bg-red-400/10 px-4 py-3 text-sm text-red-300">
+            We couldn&apos;t delete your account. Nothing was changed. Please try again, or email contact@bytefronts.com
+            and we&apos;ll do it for you.
+          </p>
+        )}
         <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} embedded />
       </div>
     </DashShell>
   );
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ searchParams }: { searchParams: Promise<{ delete_error?: string }> }) {
   return (
     <Suspense fallback={<p className="p-10 text-center text-muted">Loading…</p>}>
-      <ProfileContent />
+      <ProfileContent searchParams={searchParams} />
     </Suspense>
   );
 }
