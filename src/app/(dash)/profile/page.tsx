@@ -6,7 +6,7 @@ import { getDiscordIdentity, normalizeProfile, PROFILE_COLUMNS } from "@/lib/pro
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { deleteRegistration } from "@/app/register/actions";
 import { getViewer } from "@/lib/roles";
-import DashShell from "@/app/dashboard/DashShell";
+import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
 import ProfileEditor from "./ProfileEditor";
 
 export const metadata: Metadata = { title: `Profile · ${siteConfig.name}` };
@@ -14,11 +14,10 @@ export const metadata: Metadata = { title: `Profile · ${siteConfig.name}` };
 async function ProfileContent() {
   if (!isSupabaseConfigured()) redirect("/register");
 
+  const viewer = await getViewer();
+  if (!viewer) redirect("/register");
+  const user = viewer.user;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/register");
 
   const { data: row, error } = await supabase
     .from("registrations")
@@ -40,21 +39,17 @@ async function ProfileContent() {
   const profile = normalizeProfile(row);
   if (!profile.display_name) profile.display_name = discord.name;
 
-  // Everyone (players, owners, admins) sees the profile inside the dashboard.
-  const viewer = await getViewer();
-  if (!viewer) redirect("/register");
+  // Everyone (players, owners, admins) sees the profile inside the dashboard shell (from the layout).
   return (
-    <DashShell viewer={viewer} wide>
-      <div className="site-tokens">
-        <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} embedded />
-      </div>
-    </DashShell>
+    <div className="site-tokens">
+      <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} embedded />
+    </div>
   );
 }
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<p className="p-10 text-center text-muted">Loading…</p>}>
+    <Suspense fallback={<ContentSkeleton />}>
       <ProfileContent />
     </Suspense>
   );

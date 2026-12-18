@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { deleteServer } from "./servers/actions";
-import { FormError } from "@/app/admin/AdminForms";
+import { FormError } from "@/app/(dash)/admin/AdminForms";
 import type { FormState } from "@/app/register/actions";
 import {
   AlertDialog,

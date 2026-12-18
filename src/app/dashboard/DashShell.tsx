@@ -1,6 +1,7 @@
 import NavLink from "./NavLink";
 import { ArrowLeft, ChevronDown, Inbox, LayoutDashboard, ScrollText, Server, Shield, User, Users } from "lucide-react";
 import LogoutButton from "./LogoutButton";
+import { AdminMenu, ShellMain } from "./DashClient";
 import Avatar from "@/components/Avatar";
 import { getDiscordIdentity } from "@/lib/profile";
 import Logo from "@/components/Logo";
@@ -25,17 +26,7 @@ const main = [
 const back = [{ href: "/minefriend", label: "MineFriend", Icon: ArrowLeft }];
 
 // Sidebar on desktop, a scrolling link row on mobile. `dash dark` scopes the shadcn theme to this subtree.
-export default function DashShell({
-  viewer,
-  wide = false,
-  adminOpen = false,
-  children,
-}: {
-  viewer: Viewer;
-  wide?: boolean;
-  adminOpen?: boolean;
-  children: React.ReactNode;
-}) {
+export default function DashShell({ viewer, children }: { viewer: Viewer; children: React.ReactNode }) {
   const navLinks = (links: typeof admin) =>
     links.map(({ href, label, Icon }) => (
       <NavLink key={href} href={href} className={linkClass}>
@@ -51,15 +42,17 @@ export default function DashShell({
         <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto md:flex-col md:gap-4 md:overflow-visible">
           <div className="flex gap-1 md:flex-col">{navLinks(main)}</div>
           {viewer.role === "admin" && (
-            // Native <details>: toggles without client JS. Admin pages open it since they share the layout.
-            <details open={adminOpen} className="nav-drop group flex gap-1 md:flex-col">
-              <summary className={`${linkClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-                <Shield className="size-4" aria-hidden />
-                Admin
-                <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
+            <AdminMenu
+              summary={
+                <summary className={`${linkClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                  <Shield className="size-4" aria-hidden />
+                  Admin
+                  <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+              }
+            >
               <div className="flex gap-1 md:mt-1 md:ml-3 md:flex-col md:border-l md:pl-2">{navLinks(admin)}</div>
-            </details>
+            </AdminMenu>
           )}
           <div className="flex gap-1 md:flex-col">{navLinks(back)}</div>
         </nav>
@@ -76,9 +69,7 @@ export default function DashShell({
           <LogoutButton className={`${linkClass} w-full cursor-pointer`} />
         </div>
       </aside>
-      <main className="flex-1 p-5 md:p-10">
-        <div className={`mx-auto ${wide ? "max-w-6xl" : "max-w-3xl"}`}>{children}</div>
-      </main>
+      <ShellMain>{children}</ShellMain>
     </div>
   );
 }
