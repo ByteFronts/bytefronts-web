@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import DashShell from "@/app/dashboard/DashShell";
+import DashSkeleton from "@/app/dashboard/DashSkeleton";
 import { requireAdmin } from "@/lib/roles";
 
 async function Shell({ children }: { children: React.ReactNode }) {
@@ -10,7 +11,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 // Every admin page renders inside the dashboard shell, so the pages carry no header, footer or nav of their own.
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <Suspense fallback={<p className="p-10 text-center text-muted">Loading…</p>}>
+    <Suspense fallback={<DashSkeleton />}>
       <Shell>{children}</Shell>
     </Suspense>
   );

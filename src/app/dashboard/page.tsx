@@ -5,6 +5,7 @@ import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
 import RegisterShell from "@/app/register/RegisterShell";
 import DashShell from "./DashShell";
+import DashSkeleton from "./DashSkeleton";
 import AdminView from "./views/AdminView";
 import ApplicantView from "./views/ApplicantView";
 import LoggedOutView from "./views/LoggedOutView";
@@ -59,7 +60,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ erro
 
 export default function DashboardPage(props: PageProps<"/dashboard">) {
   return (
-    <Suspense fallback={<p className="p-10 text-center text-muted">Loading…</p>}>
+    <Suspense fallback={<DashSkeleton />}>
       <DashboardContent searchParams={props.searchParams} />
     </Suspense>
   );

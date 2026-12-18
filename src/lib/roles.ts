@@ -1,11 +1,17 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import type { User } from "@supabase/supabase-js";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getDiscordIdentity } from "@/lib/profile";
 
+// The few user fields the app reads, taken from the verified JWT claims.
+export type ViewerUser = {
+  id: string;
+  email: string | undefined;
+  user_metadata: Record<string, unknown>;
+};
+
 export type Viewer = {
-  user: User;
+  user: ViewerUser;
   role: "player" | "owner" | "admin";
   ownerStatus: "active" | "suspended" | null;
   discordName: string | null;
@@ -15,10 +21,16 @@ export type Viewer = {
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims() verifies the JWT locally instead of calling the Auth server (getUser()),
+  // saving a network round-trip on every page. The proxy has already refreshed the session.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  const user: ViewerUser = {
+    id: claims.sub,
+    email: claims.email,
+    user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown>,
+  };
 
   // On error (e.g. 42P01, migration not applied) data is null, so the viewer is a player.
   const { data: row } = await supabase
