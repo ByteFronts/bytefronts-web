@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: `Privacy · ${siteConfig.name}` };
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy" updated="November 2026">
+    <LegalPage title="Privacy" updated="December 2026">
       <p>
         {siteConfig.name} runs MineFriend, a service that matches Minecraft players with friends and servers. This page
         explains what we collect and why.
@@ -45,6 +45,14 @@ export default function Privacy() {
       <section>
         <h2>Where it is stored</h2>
         <p>Your data is stored with our database provider, Supabase, and your profile picture may be loaded from Discord or mc-heads.net.</p>
+      </section>
+      <section>
+        <h2>Cookies</h2>
+        <p>
+          We use one kind of cookie: a login session cookie that keeps you signed in after you log in with Discord. It
+          is strictly necessary for the site to work, so we do not ask for consent. We do not use analytics, advertising
+          or tracking cookies. Logging out removes the session.
+        </p>
       </section>
       <section>
         <h2>Your control</h2>
