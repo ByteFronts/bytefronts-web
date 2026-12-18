@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_SERVERS_PER_OWNER } from "@/lib/config";
+import { MAX_SERVERS_PER_OWNER, siteConfig } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import DeleteServerButton from "../DeleteServerButton";
+import LoadError from "./LoadError";
 
 export default async function OwnerView({ userId, suspended }: { userId: string; suspended: boolean }) {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("servers")
     .select("id, name, address, is_hidden, hidden_reason")
     .eq("owner_id", userId)
     .order("created_at", { ascending: true });
+  if (error) return <LoadError title="Your servers" what="your servers" />;
   const servers = data ?? [];
   const hidden = servers.filter((s) => s.is_hidden).length;
   const atCap = servers.length >= MAX_SERVERS_PER_OWNER;
@@ -33,9 +35,9 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
         </div>
         {!suspended &&
           (atCap ? (
-            <span className={buttonVariants({ variant: "outline", size: "lg" }) + " pointer-events-none w-full opacity-50 sm:w-auto"} aria-disabled>
-              Server limit reached
-            </span>
+            <p className="text-sm text-muted-foreground sm:max-w-56 sm:text-right">
+              You&apos;ve listed the maximum of {MAX_SERVERS_PER_OWNER} servers. Delete one to add another.
+            </p>
           ) : (
             <Link href="/dashboard/servers/new" className={buttonVariants({ size: "lg" }) + " w-full sm:w-auto"}>
               Add server
@@ -85,7 +87,11 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
                     <p className="truncate text-xs text-muted-foreground">{s.address}</p>
                     {s.is_hidden && (
                       <p className="mt-1 text-xs text-destructive">
-                        Hidden by admin: {s.hidden_reason}. Contact us on Discord to resolve it.
+                        {s.hidden_reason ? `Hidden by an admin: ${s.hidden_reason}.` : "Hidden by an admin."}{" "}
+                        <a href={siteConfig.discordInvite} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                          Ask us on Discord
+                        </a>{" "}
+                        to get it listed again.
                       </p>
                     )}
                   </div>
@@ -97,7 +103,7 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
                       >
                         Edit
                       </Link>
-                      {!s.is_hidden && <DeleteServerButton id={s.id} name={s.name} />}
+                      {!s.is_hidden && <DeleteServerButton id={s.id} name={s.name} from="dashboard" />}
                     </div>
                   )}
                 </li>

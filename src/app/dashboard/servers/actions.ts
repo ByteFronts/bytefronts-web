@@ -58,7 +58,7 @@ export async function createServer(_prev: FormState, formData: FormData): Promis
   const id = data.id as string;
   after(() => announceServer(id));
   revalidateServers();
-  redirect("/dashboard");
+  redirect("/dashboard?saved=added");
 }
 
 export async function updateServer(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -80,7 +80,7 @@ export async function updateServer(_prev: FormState, formData: FormData): Promis
   }
 
   revalidateServers();
-  redirect("/dashboard");
+  redirect("/dashboard?saved=updated");
 }
 
 export async function deleteServer(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -95,5 +95,7 @@ export async function deleteServer(_prev: FormState, formData: FormData): Promis
   }
   revalidateServers();
   revalidatePath("/admin", "layout");
+  // Owners deleting from their dashboard get the same "saved" notice as add and edit; admins stay on their list.
+  if (formData.get("from") === "dashboard") redirect("/dashboard?saved=deleted");
   return { ok: true };
 }
