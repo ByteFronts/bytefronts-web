@@ -428,24 +428,6 @@ a.bp-callout:hover {
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-/* Header nav links hide while scrolling down and come back on scroll up (NavHideOnScroll.tsx). */
-.header-collapse {
-  max-height: 3rem;
-  overflow: clip;
-  overflow-clip-margin: 8px;
-  transition:
-    max-height 0.3s var(--ease-out-expo),
-    opacity 0.2s var(--ease-out-expo),
-    padding 0.3s var(--ease-out-expo),
-    visibility 0.3s;
-}
-[data-nav-hidden] .header-collapse {
-  max-height: 0;
-  opacity: 0;
-  visibility: hidden;
-  padding-bottom: 0;
-}
-
 /* Nav links: a 2px bar under the current page and on hover. */
 .nav-link {
   position: relative;

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import HeaderAuth from "@/components/HeaderAuth";
 import Logo from "@/components/Logo";
-import NavHideOnScroll from "@/components/NavHideOnScroll";
 import { siteConfig } from "@/lib/config";
 
 type NavLink = { href: string; label: string };
@@ -33,16 +32,13 @@ export function SiteHeader({
   current,
   auth = !mono,
   cta,
-  collapse = false,
 }: {
   mono?: boolean;
   links?: NavLink[];
   current?: string;
   auth?: boolean;
-  /** A button on the right that stays visible when the header collapses. */
+  /** A button on the right of the header. */
   cta?: NavLink;
-  /** Hide the nav links while scrolling down, show them on scroll up (NavHideOnScroll). */
-  collapse?: boolean;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
@@ -50,7 +46,7 @@ export function SiteHeader({
         <Logo mono={mono} />
         <nav
           aria-label="Main"
-          className={`order-last -mx-6 flex w-[calc(100%+3rem)] gap-6 overflow-x-auto px-6 pb-2 text-sm md:order-none md:mx-0 md:ml-auto md:w-auto md:overflow-visible md:p-0 ${collapse ? "header-collapse" : ""}`}
+          className="order-last -mx-6 flex w-[calc(100%+3rem)] gap-6 overflow-x-auto px-6 pb-2 text-sm md:order-none md:mx-0 md:ml-auto md:w-auto md:overflow-visible md:p-0"
         >
           {links.map((l) => (
             <NavA key={l.href} {...l} current={current} />
@@ -62,7 +58,6 @@ export function SiteHeader({
           </Link>
         )}
         {auth && <HeaderAuth href={current === "/minefriend" ? "/profile" : "/dashboard"} />}
-        {collapse && <NavHideOnScroll />}
       </div>
     </header>
   );
