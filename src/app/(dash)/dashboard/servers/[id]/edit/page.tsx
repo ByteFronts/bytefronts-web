@@ -5,18 +5,11 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config";
 import { getViewer } from "@/lib/roles";
-import RegisterShell from "@/app/register/RegisterShell";
-import { updateServer } from "../../actions";
-import ServerForm from "../../ServerForm";
+import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
+import { updateServer } from "@/app/dashboard/servers/actions";
+import ServerForm from "@/app/dashboard/servers/ServerForm";
 
 export const metadata: Metadata = { title: `Edit server · ${siteConfig.name}` };
-
-const copy = {
-  eyebrow: "Servers",
-  title: ["Keep your server", "up to date."],
-  blurb: "Changes go live as soon as you save them.",
-  bullets: ["Saved right away", "Every change is logged", "Free to list"],
-};
 
 async function EditServerContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -51,10 +44,10 @@ async function EditServerContent({ params }: { params: Promise<{ id: string }> }
 
 export default function EditServerPage(props: PageProps<"/dashboard/servers/[id]/edit">) {
   return (
-    <RegisterShell copy={copy}>
-      <Suspense fallback={<p className="text-center text-muted">Loading…</p>}>
+    <div className="site-tokens max-w-xl">
+      <Suspense fallback={<ContentSkeleton />}>
         <EditServerContent params={props.params} />
       </Suspense>
-    </RegisterShell>
+    </div>
   );
 }
