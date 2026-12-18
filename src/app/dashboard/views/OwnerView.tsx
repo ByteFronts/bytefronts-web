@@ -21,23 +21,23 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
     { label: "Servers", value: `${servers.length} / ${MAX_SERVERS_PER_OWNER}` },
     // Suspended owners' servers are hidden from the public by RLS, so none are live.
     { label: "Live", value: suspended ? 0 : servers.length - hidden },
-    { label: "Hidden by admin", value: hidden },
+    { label: "Hidden", value: hidden },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold">Your servers</h1>
           <p className="text-sm text-muted-foreground">Add, edit and remove the servers you list.</p>
         </div>
         {!suspended &&
           (atCap ? (
-            <span className={buttonVariants({ variant: "outline" }) + " pointer-events-none opacity-50"} aria-disabled>
+            <span className={buttonVariants({ variant: "outline", size: "lg" }) + " pointer-events-none w-full opacity-50 sm:w-auto"} aria-disabled>
               Server limit reached
             </span>
           ) : (
-            <Link href="/dashboard/servers/new" className={buttonVariants()}>
+            <Link href="/dashboard/servers/new" className={buttonVariants({ size: "lg" }) + " w-full sm:w-auto"}>
               Add server
             </Link>
           ))}
@@ -49,7 +49,7 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {stats.map((s) => (
           <Card key={s.label} size="sm">
             <CardHeader>
@@ -90,10 +90,10 @@ export default async function OwnerView({ userId, suspended }: { userId: string;
                     )}
                   </div>
                   {!suspended && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex w-full items-center gap-2 sm:w-auto">
                       <Link
                         href={`/dashboard/servers/${s.id}/edit`}
-                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                        className={buttonVariants({ variant: "outline", size: "lg" }) + " flex-1 sm:flex-none"}
                       >
                         Edit
                       </Link>
