@@ -7,6 +7,9 @@ import { deleteRegistration } from "@/app/register/actions";
 import { getViewer } from "@/lib/roles";
 import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
 import { ErrorBanner } from "@/components/form/controls";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ProfileEditor from "./ProfileEditor";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -28,13 +31,36 @@ async function ProfileContent({ searchParams }: { searchParams: Promise<{ delete
   // Only send people to /register when they truly have no profile. On a read error,
   // redirecting would bounce between /register and /profile forever.
   if (error) {
+    console.error("[profile] couldn't read registration", error.message);
     return (
-      <p className="notch mx-auto mt-16 max-w-md bg-red-400/10 px-4 py-3 text-sm text-red-300">
-        Couldn&apos;t load your profile. Please refresh, and check the Supabase migration has been run.
-      </p>
+      <Card role="alert" className="max-w-xl">
+        <CardHeader>
+          <CardTitle>We couldn&apos;t load your profile</CardTitle>
+          <CardDescription>Something went wrong on our side. Please refresh the page in a moment.</CardDescription>
+        </CardHeader>
+      </Card>
     );
   }
-  if (!row) redirect("/register");
+  if (!row) {
+    // Players sign up through /register. Owners and admins already have the dashboard, so keep them in it
+    // and offer the player profile as an extra instead of bouncing them out.
+    if (viewer.role === "player") redirect("/register");
+    return (
+      <Card className="max-w-xl">
+        <CardHeader>
+          <CardTitle>You don&apos;t have a player profile yet</CardTitle>
+          <CardDescription>
+            A player profile lets other players find you on MineFriend. Your server dashboard works without one.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link href="/register" className={buttonVariants({ size: "lg" })}>
+            Create player profile
+          </Link>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const discord = getDiscordIdentity(user);
   const profile = normalizeProfile(row);
