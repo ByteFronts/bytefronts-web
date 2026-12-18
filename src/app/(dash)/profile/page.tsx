@@ -6,11 +6,13 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { deleteRegistration } from "@/app/register/actions";
 import { getViewer } from "@/lib/roles";
 import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
+import { ErrorBanner } from "@/components/form/controls";
 import ProfileEditor from "./ProfileEditor";
 
 export const metadata: Metadata = { title: "Profile" };
 
-async function ProfileContent() {
+async function ProfileContent({ searchParams }: { searchParams: Promise<{ delete_error?: string }> }) {
+  const { delete_error } = await searchParams;
   if (!isSupabaseConfigured()) redirect("/register");
 
   const viewer = await getViewer();
@@ -41,15 +43,21 @@ async function ProfileContent() {
   // Everyone (players, owners, admins) sees the profile inside the dashboard shell (from the layout).
   return (
     <div className="site-tokens">
+      {delete_error && (
+        <ErrorBanner>
+          We couldn&apos;t delete your account. Nothing was changed. Please try again, or email contact@bytefronts.com and
+          we&apos;ll do it for you.
+        </ErrorBanner>
+      )}
       <ProfileEditor initial={profile} discordAvatar={discord.avatarUrl} deleteAction={deleteRegistration} embedded />
     </div>
   );
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ searchParams }: { searchParams: Promise<{ delete_error?: string }> }) {
   return (
     <Suspense fallback={<ContentSkeleton />}>
-      <ProfileContent />
+      <ProfileContent searchParams={searchParams} />
     </Suspense>
   );
 }
