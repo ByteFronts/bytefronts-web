@@ -104,7 +104,7 @@ export function Chips({
             type="button"
             aria-pressed={on}
             onClick={() => toggle(o.value)}
-            className="chip px-4 py-1.5 text-sm"
+            className="chip px-4 py-1.5 text-sm pointer-coarse:py-2.5"
           >
             {o.label}
           </button>

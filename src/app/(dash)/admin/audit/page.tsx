@@ -49,7 +49,7 @@ async function Log() {
                     name="ids"
                     value={r.id}
                     aria-label="Select for review"
-                    className="mt-1 size-4 accent-primary"
+                    className="mt-1 size-4 shrink-0 accent-primary pointer-coarse:size-6"
                   />
                 ) : (
                   <span className="w-4" aria-hidden />
