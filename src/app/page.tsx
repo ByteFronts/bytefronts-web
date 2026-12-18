@@ -13,7 +13,6 @@ const team = [
 const links = [
   { href: "#work", label: "Our work" },
   { href: "#team", label: "Team" },
-  { href: "#contact", label: "Contact" },
 ];
 
 const h2 = "font-medium text-4xl leading-none tracking-[-0.025em] sm:text-5xl";
