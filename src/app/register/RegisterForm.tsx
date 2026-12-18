@@ -113,8 +113,10 @@ export default function RegisterForm({ discordName, discordAvatar }: { discordNa
           <label className="flex items-start gap-2.5 text-xs text-muted">
             <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 accent-[#5bd66a]" />
             <span>
-              I&apos;m 13 or older and I agree to share this profile with the MineFriend matching system. I can
-              delete it at any time.
+              I&apos;m 13 or older and I agree to share this profile with the MineFriend matching system, as
+              described in the{" "}
+              <Link href="/privacy" target="_blank" className="text-brand underline">Privacy Policy</Link>. I can delete it at
+              any time.
             </span>
           </label>
           {fe.consent && <p className="mt-1.5 text-xs text-red-400">{fe.consent[0]}</p>}
