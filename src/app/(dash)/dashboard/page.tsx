@@ -8,7 +8,8 @@ import AdminView from "@/app/dashboard/views/AdminView";
 import ApplicantView from "@/app/dashboard/views/ApplicantView";
 import LoggedOutView from "@/app/dashboard/views/LoggedOutView";
 import OwnerView from "@/app/dashboard/views/OwnerView";
-import SavedNotice, { isSavedKind } from "@/app/dashboard/SavedNotice";
+import SavedNotice from "@/app/dashboard/SavedNotice";
+import { isSavedKind } from "@/app/dashboard/saved";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
