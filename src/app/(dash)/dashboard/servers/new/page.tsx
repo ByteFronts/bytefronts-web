@@ -47,7 +47,7 @@ async function NewServerContent() {
 
 export default function NewServerPage() {
   return (
-    <div className="site-tokens max-w-xl">
+    <div className="max-w-xl">
       <Suspense fallback={<ContentSkeleton />}>
         <NewServerContent />
       </Suspense>

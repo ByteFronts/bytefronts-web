@@ -1,5 +1,7 @@
 "use client";
 
+import { cloneElement, isValidElement, useId } from "react";
+
 // Small controlled form controls. Each one renders hidden/native inputs so the
 // value is posted with the surrounding <form> and handled by a server action.
 
@@ -18,16 +20,44 @@ export function Field({
   error?: string;
   children: React.ReactNode;
 }) {
+  const autoId = useId();
+  const labelId = `${autoId}-label`;
+  const errorId = `${htmlFor ?? autoId}-error`;
+
+  // A field with one input: point the input at its error so screen readers read it and the red border shows.
+  // A field with button groups (no htmlFor): label the group instead.
+  const control =
+    htmlFor && isValidElement<{ "aria-invalid"?: boolean; "aria-describedby"?: string }>(children)
+      ? cloneElement(children, {
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": error ? errorId : undefined,
+        })
+      : children;
+
   return (
-    <div>
+    <div
+      role={htmlFor ? undefined : "group"}
+      aria-labelledby={htmlFor ? undefined : labelId}
+      aria-describedby={!htmlFor && error ? errorId : undefined}
+    >
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-sm font-medium">
-          {label}
-        </label>
+        {htmlFor ? (
+          <label id={labelId} htmlFor={htmlFor} className="text-sm font-medium">
+            {label}
+          </label>
+        ) : (
+          <span id={labelId} className="text-sm font-medium">
+            {label}
+          </span>
+        )}
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </div>
-      {children}
-      {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
+      {control}
+      {error && (
+        <p id={errorId} className="mt-1.5 text-xs text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

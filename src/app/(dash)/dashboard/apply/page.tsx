@@ -26,7 +26,7 @@ async function ApplyContent() {
 
 export default function ApplyPage() {
   return (
-    <div className="site-tokens max-w-xl">
+    <div className="max-w-xl">
       <Suspense fallback={<ContentSkeleton />}>
         <ApplyContent />
       </Suspense>

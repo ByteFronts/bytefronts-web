@@ -8,6 +8,8 @@ import AdminView from "@/app/dashboard/views/AdminView";
 import ApplicantView from "@/app/dashboard/views/ApplicantView";
 import LoggedOutView from "@/app/dashboard/views/LoggedOutView";
 import OwnerView from "@/app/dashboard/views/OwnerView";
+import SavedNotice from "@/app/dashboard/SavedNotice";
+import { isSavedKind } from "@/app/dashboard/saved";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -18,8 +20,8 @@ const dashboardCopy = {
   bullets: ["Log in with Discord, no passwords", "We review every application", "Free to list"],
 };
 
-async function DashboardContent({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+async function DashboardContent({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+  const { error, saved } = await searchParams;
 
   // Logged-out and unconfigured keep the sign-in page; logged-in users get the dashboard (the shell comes from the layout).
   if (!isSupabaseConfigured()) {
@@ -43,12 +45,17 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<{ erro
     );
   }
 
-  return viewer.role === "admin" ? (
-    <AdminView />
-  ) : viewer.role === "owner" ? (
-    <OwnerView userId={viewer.user.id} suspended={viewer.ownerStatus === "suspended"} />
-  ) : (
-    <ApplicantView />
+  return (
+    <>
+      {isSavedKind(saved) && <SavedNotice kind={saved} />}
+      {viewer.role === "admin" ? (
+        <AdminView />
+      ) : viewer.role === "owner" ? (
+        <OwnerView userId={viewer.user.id} suspended={viewer.ownerStatus === "suspended"} />
+      ) : (
+        <ApplicantView />
+      )}
+    </>
   );
 }
 

@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/roles";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { ContentSkeleton } from "@/app/dashboard/DashSkeleton";
 import { updateServer } from "@/app/dashboard/servers/actions";
 import ServerForm from "@/app/dashboard/servers/ServerForm";
@@ -26,15 +29,19 @@ async function EditServerContent({ params }: { params: Promise<{ id: string }> }
 
   if (viewer.ownerStatus === "suspended") {
     return (
-      <div className="panel p-6 pb-7">
-        <h2 className="font-display text-2xl font-bold">{server.name}</h2>
-        <p className="notch mt-4 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
-          Your owner account is suspended. Your servers are hidden and can&apos;t be changed.
-        </p>
-        <Link href="/dashboard" className="btn mt-6 w-full">
-          Back to dashboard
-        </Link>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-display text-2xl font-bold">{server.name}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <p role="status" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            Your owner account is suspended. Your servers are hidden and can&apos;t be changed.
+          </p>
+          <Link href="/dashboard" className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "h-10 w-full")}>
+            Back to dashboard
+          </Link>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -43,7 +50,7 @@ async function EditServerContent({ params }: { params: Promise<{ id: string }> }
 
 export default function EditServerPage(props: PageProps<"/dashboard/servers/[id]/edit">) {
   return (
-    <div className="site-tokens max-w-xl">
+    <div className="max-w-xl">
       <Suspense fallback={<ContentSkeleton />}>
         <EditServerContent params={props.params} />
       </Suspense>

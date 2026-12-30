@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export default function DeleteServerButton({ id, name }: { id: string; name: string }) {
+export default function DeleteServerButton({ id, name, from }: { id: string; name: string; from?: "dashboard" }) {
   const [state, action, pending] = useActionState<FormState, FormData>(deleteServer, {});
   return (
     <AlertDialog>
@@ -32,6 +32,7 @@ export default function DeleteServerButton({ id, name }: { id: string; name: str
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <form action={action}>
             <input type="hidden" name="id" value={id} />
+            {from && <input type="hidden" name="from" value={from} />}
             <Button type="submit" variant="destructive" disabled={pending}>
               {pending ? "Deleting…" : "Delete server"}
             </Button>
